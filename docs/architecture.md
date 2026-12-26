@@ -1,5 +1,7 @@
 # 模块与升级路径
 
+**简体中文**　|　[English](https://github.com/xupeigan/xSuperAgent/blob/main/DEVELOPMENT.en.md#architecture-and-upgrades)
+
 一个 xSuperAgent 窗口包含两个界面。左侧的聊天、原版历史和上游扩展由 DeepSeek Harness 提供。右侧的委派、复核、进度、诊断和桌面确认由本项目维护。程序仍使用 Super Agent 名称和既有个人目录，便于从先前个人版升级。
 
 ```mermaid

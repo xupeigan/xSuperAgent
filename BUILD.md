@@ -1,6 +1,8 @@
-# Build xSuperAgent on Windows
+# 在 Windows 上构建 xSuperAgent
 
-The [source checkout](https://github.com/xupeigan/xSuperAgent) can produce a complete portable EXE without a previous release, private pilot pack, provider key or Microsoft Office. These instructions target x64 Windows 10/11. The GUI is primarily in Chinese.
+**简体中文**　|　[English](https://github.com/xupeigan/xSuperAgent/blob/main/DEVELOPMENT.en.md)
+
+从[项目源码](https://github.com/xupeigan/xSuperAgent)即可构建完整的免安装 EXE，无需旧版程序、个人试用包、模型密钥或 Microsoft Office。以下步骤适用于 Windows 10/11 x64，程序界面以中文为主。
 
 ## 准备开发环境
 

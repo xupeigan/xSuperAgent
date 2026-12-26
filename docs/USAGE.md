@@ -1,5 +1,7 @@
 # xSuperAgent 0.7.0 使用指南
 
+**简体中文**　|　[English](USAGE.en.md)
+
 打开 **SuperAgent.exe**。左边是 DeepSeek Harness 原版中文会话，右边是自己的 Super Agent 面板。首次打开保留“预览版”等上游界面提示。遇到原版欢迎说明，先读完并关闭它。顶部“打开 Super Agent”或 Ctrl + Shift + J 随时切换面板。窄窗口会覆盖原版区，收起即可回到原会话。
 
 [本地图文练习](index.html)　·　[示例工作簿](../examples/sample.xlsx)　·　[模型对照练习](../examples/practice.html)　·　[日志对照](compare.html)
@@ -157,3 +159,5 @@
 
 - [模型对照练习](../examples/practice.html)有三种情景。先用五个支付问题做只读排查，或换到第二张表做四条需求复核。只修一项时请单独复制教学项目，核对批内编号、写入路径和指定测试。样例代码故意保留问题，不应合入业务项目。
 - [诊断解读](diagnostics.html)可读取本版导出的 JSON。先预览统计数字，在公司允许时只分享必要信息。页面是本机辅助工具，不会连接模型。
+
+**简体中文**　|　[English](USAGE.en.md)
