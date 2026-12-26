@@ -6,7 +6,7 @@
 
 **Hand off a task list to AI and keep working in your other chats.**
 
-[**Download for Windows x64**](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/xSuperAgent-0.7.0-windows-x64.zip) · [Release notes and checksums](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.7.0) · [User guide](docs/USAGE.en.md) · [Build from source](DEVELOPMENT.en.md)
+[**Windows x64 ZIP**](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/xSuperAgent-0.7.0-windows-x64.zip) · [Release notes](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.7.0) · [SHA-256](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/SHA256SUMS.txt) · [User guide](docs/USAGE.en.md) · [Build guide](DEVELOPMENT.en.md)
 
 </div>
 
@@ -14,7 +14,7 @@ xSuperAgent is a personal AI workspace for Windows. The original DeepSeek Harnes
 
 For example, import **24 bug reports** and ask AI to collect the reproduction steps and evidence for each one. Send only #5 and #9 to a second model for review. When new evidence arrives, add it by task number. You can keep chatting while the batch runs. Progress is saved locally.
 
-| [1. Review permissions](docs/screens/batch.png) | [2. Compare three roles](docs/screens/discussion.png) | [3. Trace the findings](docs/screens/summary.png) |
+| [1. Set permissions](docs/screens/batch.png) | [2. Compare views](docs/screens/discussion.png) | [3. Trace findings](docs/screens/summary.png) |
 |:---:|:---:|:---:|
 | <a href="docs/screens/batch.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/batch.png" alt="Preview 24 sample issues before starting the batch" width="270"></a> | <a href="docs/screens/discussion.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/discussion.png" alt="Choose the analyst, evidence reviewer and verifier for two rounds" width="241"></a> | <a href="docs/screens/summary.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/summary.png" alt="Follow the summary back to tasks #5 and #9" width="270"></a> |
 
