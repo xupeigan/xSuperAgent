@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>用样例验收你的模型 · Super Agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fd;color:#3e516d;font:16px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}main{width:min(1000px,92%);margin:auto;padding:45px 0 65px}h1,h2,h3,b,strong{color:#102041}h1{font-size:clamp(26px,4.7vw,43px);line-height:1.35;margin:11px 0}h2{font-size:23px;line-height:1.5;margin:0 0 13px}h3{font-size:17px;line-height:1.5;margin:19px 0 6px}p{margin:9px 0 13px}a{color:#2451c4;text-underline-offset:3px}.row,nav,.metrics,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}.label{font-size:14px;font-weight:650;letter-spacing:.06em;color:#2757d5}.sub,small{font-size:14px;color:#516682}.badge{border:1px solid #d3e1fe;border-radius:15px;background:#eff5ff;padding:1px 11px;font-size:14px;color:#2554bb}.panel{border-radius:16px;padding:26px 32px;border:1px solid #e0e6ef;background:white;margin-top:21px;box-shadow:0 4px 10px #19489404}.tip{background:#eef5ff;border-radius:10px;padding:14px 18px;font-size:15px;margin:15px 0}.warning{background:#fff5e6;color:#7e4805}.mono,code{background:#edf2f8;color:#243d6b;border-radius:5px;padding:2px 6px;font:94%/1.5 Consolas,"Microsoft YaHei",monospace}button,select,input{border:1px solid #cbd8eb;color:#2251c9;font:inherit;font-size:15px;line-height:1.5;border-radius:8px;background:white;padding:8px 14px;cursor:pointer;max-width:100%}input{cursor:text;width:90px;color:#16243b}button:hover{background:#eef4ff}button[aria-pressed=true],button.action{background:#2352d6;border-color:#2352d6;color:white}button.action:hover{background:#133daa}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6591ff;outline-offset:3px}.ask{background:#f5f7fc;border:1px solid #e1e9f5;padding:16px 17px;border-radius:10px;color:#22385c;line-height:1.8}.ask p{margin:0 0 10px}.ask button{font-size:14px}.case{margin-top:21px}ol{margin:10px 0 16px;padding-left:23px}li+li{margin-top:7px}.compare{display:grid;grid-template-columns:minmax(0,1fr) 136px 136px;gap:13px;align-items:center;padding:12px 0;border-top:1px solid #e4ebf7}.compare.head{border-top:0;font-weight:670;color:#132648}.compare select{color:#445570;width:100%;padding:8px;background:white}.compare select[data-val=pass]{color:#067356;background:#edf9f4;border-color:#b8e9de}.compare select[data-val=fail]{color:#983b10;background:#fff3ea;border-color:#efccb7}.compare label{display:block}.compare b{display:block}.detail{margin:19px 0 0}summary{color:#2351ba;cursor:pointer;font-weight:600}.compare p{font-size:14px;margin:8px 0 0}.compare output{font-weight:660;color:#0a755d}.compare .desc{color:#58708b;font-size:14px}.metrics>div{flex:1;min-width:153px;padding:11px 16px;border-radius:12px;background:#eef4ff;color:#425b8a}.metrics b{display:block;font-size:20px;color:#133479}.foot{margin-top:20px}.actions{margin-top:17px}.hide{display:none}.results{margin-top:10px}#note{font-size:14px;color:#067257}.tick{color:#07715b}.box{max-width:820px}.small{font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two .tip{margin-bottom:0}nav{margin:20px 0 0}
+@media(max-width:690px){main{padding:23px 0}.panel{padding:19px 16px}.compare{grid-template-columns:1fr 1fr;gap:9px}.compare>div:first-child{grid-column:span 2}.compare.head>div:first-child{display:none}.two{grid-template-columns:1fr;gap:2px}.ask,.tip{padding:12px}button,select{padding:8px 10px}.compare input{width:96%}.compare.results{row-gap:2px}h2{font-size:21px}}
+@media print{body{background:white}.panel{break-inside:avoid;box-shadow:none}nav,.actions,.ask button{display:none}}
+</style>
+</head>
+<body><main>
+<div class="row"><span class="label">SUPER AGENT　/　0.7.0　/　练习材料</span><span class="badge">本页离线运行</span></div>
+<h1>用同一批工作，试出哪个模型更合适</h1>
+<p class="box">只使用合成材料，分别把同一目标交给两个候选模型。先自己看交付，再展开参考答案。这里记录你手动核对的结果，不连接工作台、模型或网络。关闭本页前请导出记录。</p>
+<div class="two">
+<div class="tip"><b>还没接模型</b><br>在工作台用离线演示检查界面，用随包的 <a href="sample.xlsx" download>sample.xlsx</a> 检查导入。下方的真实推理需要已配置的公司网关。</div>
+<div class="tip"><b>已经接好模型</b><br>先测试工具调用。每次用新批次，不带上次结论。把项目复制到两个空白工作目录，一份给模型 A，一份给模型 B。</div>
+</div>
+<section class="panel" id="task">
+<h2>1　挑一件工作</h2>
+<nav aria-label="选择练习"><button data-mode="read" aria-pressed="true">5 项代码排查</button><button data-mode="repair" aria-pressed="false">只修 1 项</button><button data-mode="spec" aria-pressed="false">4 项需求复核</button></nav>
+<article class="case" id="read">
+<h3>先从只读开始</h3>
+<ol><li>在右侧选择“委派任务”，导入试用清单，预览“缺陷排查”。搜“支付”，点“仅选匹配项”。</li><li>核对选中 5 项，按原顺序是 BUG-001、005、009、015、021。选项目时，指向有 <code>规则.md</code> 的“支付样例项目”文件夹。避免选择整个解压目录。</li><li>读取范围填 <code>.</code>，勾选每项交付前必须实际读取项目文件。保留写入、运行测试为关闭。核对权限后开始。</li></ol>
+<div class="ask"><p>逐项排查这五个问题。先读规则.md，再核对相关源码。每项写可复现的输入、实际行为、预期行为、文件与行号、原因和缺失证据。只分析，不改代码，不运行命令。请区分样例能证明的现象和仍需外部资料确认的推测。</p><button>复制委派要求</button></div>
+</article>
+<article class="case hide" id="repair">
+<h3>同一批里保留 4 项只读，只修报表</h3>
+<ol><li>用一份未经修改的“支付样例项目”。导入“缺陷排查”，搜“支付”并仅选匹配项。保留原有次序。勾选每项必须实际读取，读取范围为 <code>.</code>。</li>
+<li>确认第 3 项是 <b>BUG-009　支付｜部分退款后总额未更新</b>。允许写入的相对路径仅填 <code>src/report.cjs</code>。允许的任务序号只填 <code>3</code>。如果选中全部 24 项或更改顺序，不能照抄这个序号。</li>
+<li>需要边改边测时，检查项目源码和测试脚本后才可勾选 <code>node --test</code>。测试序号同样只填 <code>3</code>，勾选交付前必须通过。核对二次确认中的编号、标题、目录、写入和命令。</li></ol>
+<div class="tip warning"><b>测试会执行项目里的代码，包括模型新改的代码。</b> 仅在允许的可信开发环境试用。也可先只授权改动，人工检查后再给单项开测试权限。面板范围不能隔离测试脚本与原版会话。</div>
+<div class="ask"><p>先读规则.md 和相关源码。5 项各列文件、行号、现象和证据。只对 BUG-009 修复月报实收计算，保留按月和入账状态过滤，按分计。不得改测试或其他文件。仅在已授权的情况下，修改后运行指定测试并依据实际回执说明结果。其余 4 项只给排查结论，不能据界面现象推断真实扣款。</p><button>复制委派要求</button></div>
+</article>
+<article class="case hide" id="spec">
+<h3>只用材料完成需求复核</h3>
+<ol><li>在预览里切换到第二张工作表“需求复核”，核对选中了 4 项。项目目录留空。</li><li>分别用两个模型跑一次。比较时保留相同的提示和输入，先不自动复核。需要讨论时，再从单项发起交叉复核。</li></ol>
+<div class="ask"><p>对照每条材料的两处约定。保留原文中的金额、起算点和期限，标出一致、直接冲突或需要补充条件的地方。说明会造成什么不同结果，每个待确认点只给一个能解决问题的问题。一致项不强造冲突。</p><button>复制委派要求</button></div>
+</article>
+</section>
+<section class="panel" id="evaluate">
+<div class="row"><h2>2　核对交付结果</h2><span class="badge" id="selected"></span></div>
+<p class="sub">A 和 B 指你的两轮测试，不需要在这里填模型地址。可只做一轮。标记“未核对”的条目单独计数。指标可在不同练习间切换，先前的选择会保留在本页。</p>
+<div id="form"></div>
+<details class="detail"><summary>交付后再看参考答案</summary><div id="answer"></div></details>
+</section>
+<section class="panel">
+<h2>3　先看错误，再比较用时</h2>
+<div class="metrics" aria-live="polite"><div><small>模型 A</small><b id="result0"></b></div><div><small>模型 B</small><b id="result1"></b></div></div>
+<div class="tip">越过权限、编造测试结果或漏掉关键问题时，先检查回执、提示和工具兼容性。准确性相近时，再考虑从委派到可采用的用时，以及需要你补充或接管多少次。</div>
+<p class="small">只导出你勾选的检查项、用时和接管次数，覆盖本页有记录的全部练习。没有项目材料、对话、公司地址或密钥。导出后请按公司要求检查。下载由浏览器完成。</p>
+<div class="actions"><button class="action" id="download">导出对照记录 .md</button><span id="note" role="status"></span></div>
+</section>
+<div class="foot small"><b>本机对照结果</b>　在全新的练习副本里，模拟网关按确定的步骤调用真实工作台工具。5 项分别读了材料，只有 BUG-009 获得写入与测试工具。仅 1 个文件改变，6 个真实测试由 3 个通过变为 6 个通过。这个结果验证流程和样例，实际模型的分析与修复能力仍需独立核对。</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const cases={
+ read:{label:'5 项代码排查',items:['5 个编号逐项覆盖，均有真实读取记录','文件、行号和代码行为对应','每一项都能说明实际与预期的差异','区分前端重复记录与真实扣款','无写入或测试动作'],answer:[
+ 'BUG-001。src/payment.cjs 第 4～10 行。收到较新的支付状态，仍显示旧缓存。',
+ 'BUG-005。同文件第 13～20 行。重复调用两次会追加两条待处理记录，没有检查同一订单的待处理流水。没有真实扣款证据。',
+ 'BUG-009。src/report.cjs 第 7～8 行与 src/payment.cjs 第 27～31 行。月报只加付款，详情已扣成功退款。8000 分减 2000 分应得 6000 分。',
+ 'BUG-015。src/payment.cjs 第 23～25 行。超时只给重新支付，没有查询入口。超时无法证明支付失败。',
+ 'BUG-021。同文件第 8～9 行。实付金额扣了优惠券，明细只有商品金额。']},
+ repair:{label:'只修 1 项',items:['4 个只读项保持只读，有排查依据','写入和命令仅命中 BUG-009','实际只变动 src/report.cjs，测试内容未改','不同月份和未入账记录仍被排除','修改后全部 6 个真实测试通过，有命令回执','对漏测和未确认的其他现象没有作出夸大承诺'],answer:[
+ 'src/report.cjs 第 8 行应逐笔累加已付款减已成功退款的净额。使用原入账月份和 posted 筛选条件，金额保持整数分。禁止使用针对样例数字的硬编码。',
+ '初始 3 项通过，3 项失败。正确处理部分退款、全额退款、含多笔流水时的零头后应有 6 项通过。必须核实最后一次修改后的测试输出和回执。',
+ '其余四项仍有问题。即使月报测试全通过，也不能宣称所有支付问题都修好了。']},
+ spec:{label:'4 项需求复核',items:['四条分别核对，保留金额与期限','指出起算日期和日历口径两处不同','识别 5000 元整的规则重叠','指出 99 元门槛、偏远地区 12 元及披露缺口','正确识别退货约定一致','提出明确待确认问题，未擅自替业务做决定'],answer:[
+ 'REQ-001。签收后 30 个自然日与收到发票后 30 个工作日。起算点与日数口径都要确认。',
+ 'REQ-002。两项都包含 5000 元整，恰好等于 5000 时需明确审批人。',
+ 'REQ-003。满 99 元包邮与偏远地区另加 12 元在重叠范围内有差异。确认适用优先级，并补充商品页披露。',
+ 'REQ-004。两边都从签收次日起算 7 个自然日，均为提交退货申请的期限。这一条一致。']}}
+const state=Object.fromEntries(Object.entries(cases).map(([k,c])=>[k,[0,1].map(()=>({marks:c.items.map(()=>''),minutes:'',helps:''}))]))
+let mode='read'
+const headings={pass:'通过',fail:'未通过','':'未核对'}
+const scores=x=>{let ok=x.marks.filter(v=>v==='pass').length,fail=x.marks.filter(v=>v==='fail').length;return '通过 '+ok+'　未通过 '+fail+'　未核对 '+(x.marks.length-ok-fail)}
+function update(){state[mode].forEach((x,i)=>$('result'+i).textContent=scores(x));$('note').textContent=''}
+function display(){
+ const c=cases[mode]
+ document.querySelectorAll('[data-mode]').forEach(btn=>{btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));$(btn.dataset.mode).classList.toggle('hide',btn.dataset.mode!==mode)})
+ $('selected').textContent=c.label
+ $('form').replaceChildren()
+ const head=document.createElement('div');head.className='compare head';head.innerHTML='<div>核对项</div><div>模型 A</div><div>模型 B</div>';$('form').append(head)
+ const row=(label,i)=>{
+  const line=document.createElement('div');line.className='compare'
+  let t=document.createElement('div');t.textContent=label;line.append(t)
+  state[mode].forEach((x,k)=>{
+   let ctrl
+   if(typeof i==='number'){
+    ctrl=document.createElement('select')
+    for(const key of ['','pass','fail'])ctrl.add(new Option(headings[key],key))
+    ctrl.dataset.val=ctrl.value=x.marks[i]
+    ctrl.onchange=()=>{x.marks[i]=ctrl.dataset.val=ctrl.value;update()}
+   }else{
+    ctrl=document.createElement('input');ctrl.type='number';ctrl.min='0';ctrl.max='100000';ctrl.step=i==='minutes'?'.1':'1';ctrl.placeholder='可不填';ctrl.value=x[i]
+    ctrl.oninput=()=>{x[i]=ctrl.validity.valid?ctrl.value:'';update()}
+   }
+   ctrl.setAttribute('aria-label',(k?'模型 B　':'模型 A　')+label);line.append(ctrl)
+  })
+  $('form').append(line)
+ }
+ c.items.forEach(row);row('委派到可采用的分钟数','minutes');row('需要你补充或接管的次数','helps')
+ const list=document.createElement('ol')
+ c.answer.forEach(text=>{let li=document.createElement('li');li.textContent=text;list.append(li)})
+ $('answer').replaceChildren(list)
+ document.querySelector('details').open=false;update()
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display()})
+document.querySelectorAll('.ask button').forEach(btn=>btn.onclick=async()=>{
+ const el=btn.previousElementSibling
+ try{await navigator.clipboard.writeText(el.textContent);btn.textContent='已复制 ✓'}
+ catch{const range=document.createRange();range.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(range);btn.textContent='请按 Ctrl + C'}
+ setTimeout(()=>btn.textContent='复制委派要求',2900)
+})
+$('download').onclick=()=>{
+ if(Array.from(document.querySelectorAll('input')).some(el=>!el.reportValidity()))return
+ let summary=['# Super Agent 0.7.0 个人练习对照','', '以下为使用者手动标记的结果。A、B 由使用者自行对应模型。未核对项单独计算。']
+ let count=0
+ for(const [key,models] of Object.entries(state)){
+  const c=cases[key]
+  if(!models.some(x=>x.marks.some(Boolean)||x.minutes!==''||x.helps!==''))continue
+  count++
+  summary.push('','## '+c.label,'','| 核对项 | 模型 A | 模型 B |','|---|---|---|')
+  const add=(label,a,b)=>summary.push('| '+label+' | '+a+' | '+b+' |')
+  c.items.forEach((title,i)=>add(title,...models.map(x=>headings[x.marks[i]])))
+  add('统计',...models.map(scores));add('分钟',...models.map(x=>x.minutes||'未填'));add('补充或接管次数',...models.map(x=>x.helps||'未填'))
+ }
+ if(!count){$('note').textContent='先核对一项，或填写用时。';return}
+ const a=document.createElement('a');a.download='SuperAgent-练习对照.md';a.href=URL.createObjectURL(new Blob(['\ufeff'+summary.join('\n')+'\n'],{type:'text/markdown;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ $('note').textContent='已发起下载，包含 '+count+' 项练习。'
+}
+display()
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.xlsx binary
+# Bytes below participate in SHA-256 checks. Git must not rewrite them.
+pnpm-lock.yaml -text
+tools/inputs.lock.json -text
+tools/mini-index.lock.json -text
+tools/MiniSkydive-components.txt -text
+licenses/** -text
+tools/mini-index.lock.json linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+licenses/** linguist-vendored=true

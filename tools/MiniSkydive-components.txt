@@ -1,0 +1,30 @@
+Super Agent · MiniSkydive 0.2.1 Windows Preview, MiG-NJU, Apache License 2.0
+https://github.com/MiG-NJU/MiniSkydive/tree/v0.2.1-windows-preview
+Local component integration. Unmodified parser, context, ASR, VAD, types and configuration modules. Three package initializers replaced to prevent implicit imports. No desktop server, native client or shell plugin.
+CPython 3.12.16 · PSF License Version 2 · See LICENSE.txt
+SenseVoiceSmall by FunAudioLLM / FunASR, Alibaba Group. FunASR Model License v1.1
+https://github.com/QwenAudio/SenseVoice/blob/995f3f014d60436dd3f0272b1cad4daa6a46d35c/MODEL_LICENSE.md
+https://huggingface.co/FunAudioLLM/SenseVoiceSmall
+INT8 ONNX weights and tokens from the MiniSkydive Windows bundle. Upstream conversion reference
+https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17
+Third-party notices remain alongside their packages.
+
+annotated-types · 0.8.0 · MIT
+anyio · 4.16.0 · MIT
+certifi · 2026.11.20 · MPL-2.0
+cffi · 2.1.1 · MIT-0
+h11 · 0.16.0 · MIT
+httpcore · 1.0.9 · BSD-3-Clause
+httpx · 0.29.0 · BSD-3-Clause
+idna · 3.22 · BSD-3-Clause
+numpy · 2.5.5 · BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+packaging · 26.4 · Apache-2.0 OR BSD-2-Clause
+pillow · 13.0.0 · MIT-CMU
+pycparser · 3.12 · BSD-3-Clause
+pydantic · 2.14.4 · MIT
+pydantic_core · 2.50.5 · MIT
+sherpa-onnx-core · 2.0.4 · Apache-2.0
+sherpa_onnx · 2.0.4 · Apache licensed, as found in the LICENSE file
+sounddevice · 0.5.6 · MIT
+typing-inspection · 0.4.5 · MIT
+typing_extensions · 4.16.0 · PSF-2.0

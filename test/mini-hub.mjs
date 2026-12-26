@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {readFileSync} from 'node:fs'
+import {MiniDriver} from '../adapters/miniskydive/driver.mjs'
+import {DesktopHub} from '../core/desktop.mjs'
+import {Store} from '../core/store.mjs'
+import {Models} from '../core/models.mjs'
+import {visionFixture} from './vision-fixture.mjs'
+import {sample,fixture,wait,sleep} from './mini-fixture.mjs'
+const f=await fixture(),server=await visionFixture()
+const store=new Store(f.dir),models=new Models(f.dir)
+const [a,b]=server.setup(models)
+const signal=[],notify=[]
+const driver=new MiniDriver({fixture:f.pid})
+const config={store,models,driver,event:(_,p)=>signal.push(p),notify:p=>notify.push(p),counts:()=>{}}
+const hub=new DesktopHub(config)
+const st=()=>hub.view(),go=(cmd,p={})=>hub.handle({cmd,rev:hub.rev,...p})
+const dest=id=>({id,grant:st().targets.find(m=>m.id===id).grant,consent:true})
+const request=async(id,mode='assist')=>go('send',{...dest(id),mode})
+const picture=async(goal='在第三行输入测试通过')=>{
+ await go('windows',{goal})
+ assert.equal(st().stage,'pick',st().note)
+ await go('capture',{id:st().rows[0].id})
+ assert.equal(st().stage,'preview',st().note)
+ assert(!st().picture);assert(hub.view(true).picture.startsWith('data:image/jpeg;base64,'))
+}
+const noPrivate=object=>assert.doesNotMatch(JSON.stringify(object),/第三行|第二行|测试通过|mock-should-not-surface|Demo Sheet|fixture\.exe|image[\/_]jpeg|127\.0\.0\.1|model-[ab]/i)
+const seq=[]
+async function run(){
+ let samplePath=process.env.WB_PCM
+ if(samplePath){
+  driver.voice=event=>driver.utterance(event,sample(join(samplePath,'14.wav')))
+  await go('voice')
+  assert.equal(st().stage,'draft',st().note);assert.match(st().goal,/第二行.*测试通过/)
+  assert(notify.some(x=>x.stage==='listening')&&notify.some(x=>x.stage==='speech')&&notify.some(x=>x.stage==='decoding'))
+  seq.push('voice')
+  await go('clear')
+ }
+ assert.match(hub.fromChat({action:'desktop_preview',goal:'在第二行输入测试通过'},'s1'),/草稿/)
+ assert.match(hub.fromChat({action:'desktop_preview',goal:'bad'},'s2'),/不会覆盖/)
+ assert.match(hub.fromChat({action:'desktop_status'},'s2'),/未关联/)
+ assert(!driver.vision.child&&!driver.audio.child)
+ await picture(st().goal)
+ const firstModel=dest(a)
+ await assert.rejects(go('send',{...firstModel,consent:false,mode:'assist'}),{code:'MODEL_CHANGED'})
+ await assert.rejects(go('send',{...firstModel,grant:'old',mode:'assist'}),{code:'MODEL_CHANGED'})
+ assert.equal(server.requests.length,0)
+ server.queue.push({output:'click 501 399\ntype 测试通过'})
+ await request(a)
+ assert.equal(st().stage,'approval',st().note)
+ const stale={cmd:'confirm',confirm:true,rev:hub.rev}
+ await go('revise',{goal:'在第三行输入测试通过'})
+ await assert.rejects(hub.handle(stale),{code:'STALE'})
+ assert(!f.updates.some(x=>x.startsWith('changed')))
+ seq.push('revocation')
+ await picture(st().goal)
+ server.queue.push({output:'{"verb":"fill","x":501,"y":569,"text":"测试通过"}'})
+ await request(a)
+ assert.equal(st().stage,'approval',st().note)
+ await assert.rejects(hub.handle(stale),{code:'STALE'})
+ const approve={cmd:'confirm',confirm:true,rev:hub.rev,after:true}
+ const first=hub.handle(approve)
+ await assert.rejects(hub.handle(approve),{code:'STALE'})
+ await first
+ assert.equal(st().stage,'after',st().note)
+ assert.equal(server.requests.length,2)
+ assert.equal(f.updates.filter(x=>x.startsWith('changed')).join(','),'changed 3 测试通过')
+ assert.match(hub.fromChat({action:'desktop_status'},'s1'),/读回一致/)
+ assert.doesNotMatch(hub.fromChat({action:'desktop_status'},'s1'),/测试通过/)
+ await assert.rejects(request(b))
+ server.queue.push({output:'done 第三行已写入'})
+ await request(a)
+ assert.equal(st().stage,'done',st().note);assert.equal(st().answer,'第三行已写入')
+ seq.push('one-shot','local-after','recheck')
+ await go('clear')
+ await picture()
+ server.queue.push({output:'click 501 395',protocol:'anthropic'})
+ await request(b,'read')
+ assert.equal(st().stage,'done')
+ assert.equal(st().answer,'click 501 395')
+ assert.equal(server.requests.at(-1).imageType,'image')
+ assert.equal(server.requests.at(-1).role,'user')
+ seq.push('read-only','anthropic')
+ await picture()
+ server.queue.push({output:'say 第三行已写入',stream:false})
+ await request(a)
+ assert.equal(st().answer,'第三行已写入')
+ await picture()
+ const before=server.requests.length
+ server.queue.push({status:402})
+ await request(a)
+ assert.equal(st().code,'VISION_HTTP_402')
+ assert.equal(server.requests.length,before+1)
+ assert.doesNotMatch(st().note,/secret/)
+ seq.push('quota-no-failover')
+ await picture()
+ server.queue.push({output:'click 200 200',cut:true})
+ await request(a)
+ assert.equal(st().code,'VISION_REPLY')
+ seq.push('no-truncated-action')
+ await picture()
+ server.queue.push({output:'click 200 200',delay:500})
+ const at=server.requests.length
+ const waitReply=request(a)
+ await wait(()=>server.requests.length>at)
+ await hub.native('stop')
+ await waitReply;await sleep(560)
+ assert.equal(st().stage,'interrupted')
+ assert(!st().action&&!hub.view(true).picture&&!driver.vision.child)
+ seq.push('stop-while-model-running')
+ await go('clear')
+ await f.command('clear')
+ const at2=server.requests.length
+ await picture()
+ await go('point',{x:501,y:569,text:'仅限本地'})
+ assert.equal(st().stage,'approval',st().note)
+ await go('confirm',{confirm:true,after:false})
+ assert.equal(st().stage,'done',st().note)
+ assert(f.updates.includes('changed 3 仅限本地'))
+ assert.equal(server.requests.length,at2)
+ seq.push('offline')
+ await go('clear')
+ let digits=''
+ const ask=driver.request.bind(driver)
+ driver.request=async(...a)=>{const r=await ask(...a);if(a[0]==='challenge'){digits=r.digits;server.queue.push({output:digits})}return r}
+ await go('probe',dest(b))
+ assert(st().note.includes('全部读对'),st().note)
+ assert.equal(server.requests.at(-1).containsGoal,false)
+ seq.push('image-challenge')
+ await go('clear')
+ assert(server.requests.every(r=>r.images===1&&!r.extraTools))
+ noPrivate(signal);noPrivate(notify);noPrivate(store.diagnostic());noPrivate(readFileSync(st().progress,'utf8'))
+ seq.push('privacy')
+ await go('buffer',{goal:'先保留我的草稿',stamp:1234})
+ await go('buffer',{goal:'旧输入',stamp:1200})
+ assert.equal(st().goal,'先保留我的草稿')
+ assert.match(hub.fromChat({action:'desktop_preview',goal:'拒绝覆盖'},'other'),/不会覆盖/)
+ await go('dock',{enabled:true});await hub.native('peek')
+ assert.equal(notify.at(-1).text,'先保留我的草稿')
+ await go('clear')
+ await picture()
+ await go('point',{x:501,y:400,text:'不应写入'})
+ const old={cmd:'confirm',confirm:true,rev:hub.rev}
+ await hub.native('away')
+ assert(!driver.vision.child&&!driver.audio.child&&!hub.view(true).picture)
+ await assert.rejects(hub.handle(old),{code:'STALE'})
+ await picture()
+ await go('point',{x:501,y:400,text:'不应写入'})
+ hub.s.expires=Date.now()-1
+ await assert.rejects(go('confirm',{confirm:true}),{code:'EXPIRED'})
+ assert(!hub.frame&&!driver.vision.child)
+ await picture()
+ await go('point',{x:501,y:400,text:'不应写入'})
+ let unstick
+ driver.request=(op,args)=>op==='run'?new Promise(r=>{unstick=r}):ask(op,args)
+ const pending=go('confirm',{confirm:true,after:true})
+ await wait(()=>typeof unstick==='function')
+ await hub.native('stop')
+ unstick({confirmedText:true,effect:'readBack'});await pending
+ assert.equal(st().code,'UNCERTAIN')
+ assert.equal(st().stage,'interrupted');assert(!hub.frame)
+ assert(!f.updates.some(x=>x.startsWith('changed 2')))
+ assert(!readFileSync(st().progress,'utf8').includes('不应写入'))
+ seq.push('draft-protection','session-lock','expiry','stop-mid-action')
+ await go('clear')
+ let closeMic
+ driver.voice=cb=>{cb('listening');return new Promise(res=>{closeMic=res})}
+ const listening=go('voice')
+ await wait(()=>typeof closeMic==='function')
+ await hub.native('away')
+ closeMic({text:'晚到的语音',ms:10});await listening
+ assert.equal(st().goal,'')
+ assert.equal(st().stage,'interrupted')
+ seq.push('stop-mid-utterance')
+ store.set('desktop-ledger-v1',[{id:'12345678',when:Date.now(),kind:'running',action:'fill'}])
+ const next=new DesktopHub(config)
+ assert.match(next.view().ledger[0].label,/结果未知/)
+ assert(!next.live);next.close()
+ seq.push('crash-safe')
+}
+try{await run();console.log('PASS desktop hub',seq.join(' '))}finally{hub.close();store.close();server.stop();await f.quit()}

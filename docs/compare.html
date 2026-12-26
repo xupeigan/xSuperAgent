@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>内网实测对照 · Super Agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#152845;font:15px/1.75 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}button,select{font:inherit;color:inherit}header{background:white;border-bottom:1px solid #e1e8f2}header>div,main,footer{width:min(1060px,92%);margin:auto}header>div,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header>div{padding:16px 0}header strong{font-size:18px}header span,.tag{display:inline-block;border-radius:7px;font-size:13px;background:#e9f6f2;color:#086354;padding:3px 9px;font-weight:600}nav{display:flex;gap:18px}a{color:#214db4;text-decoration:none}a:hover{text-decoration:underline}main{padding:32px 0 10px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;line-height:1.36;margin:6px 0 9px}h2{font-size:20px}p,.muted{color:#506482}strong{color:#142746}.label{color:#2855c0;font-weight:700;font-size:13px;letter-spacing:.06em}.lead{max-width:850px;font-size:16px}button,select{background:white;border:1px solid #ced9ee;cursor:pointer;padding:7px 14px;border-radius:9px;font-weight:600}button:hover{background:#f0f5ff}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #91b3fa;outline-offset:3px}.primary{background:#275de3;color:white;border-color:#275de3}.primary:hover{background:#1d4fca}.small,small{font-size:13px;color:#536987}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.slots{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:21px 0 15px}.slot,.box{background:white;border:1px solid #dce4f2;border-radius:15px;padding:20px 22px}.slot h2{display:flex;align-items:center;gap:10px;font-size:17px}.slot h2 b{color:#2759c4;background:#edf3ff;border-radius:8px;padding:0 9px}.slot:last-child h2 b{background:#e3f5ef;color:#046756}.slot p{margin:12px 0}.slot.active{border-color:#799eff}.slot.focus{outline:3px dashed #668afe}.fault,#warning:not(:empty){color:#903923;background:#fff4eb;border-radius:11px;padding:8px 12px}.box{margin-top:20px;padding:23px}.summary{margin-bottom:14px;border-bottom:1px solid #e7edf7;padding-bottom:13px}.scope{margin:14px 0;padding:10px 14px;background:#edf4ff;color:#284d88;border-radius:9px;font-size:14px}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px;border-bottom:1px solid #e7edf5;white-space:nowrap}tbody tr:last-child td{border:0}td:first-child,th:first-child{text-align:left;font-weight:600}thead th{color:#415a80;background:#f4f7fc}td:nth-child(2){color:#1845b4}td:nth-child(3){color:#056154}td:last-child{color:#475d7a}tr:hover td{background:#f9fbfe}.hint{margin-top:12px;color:#526687;font-size:13px}ul{padding-left:21px;margin:8px 0;color:#445b7d}li{margin:5px 0}#tabs{gap:6px}#tabs button{padding:5px 11px;border-color:transparent;font-size:14px;color:#415a80}#tabs [aria-pressed=true]{color:white;background:#2859d4}details{border-top:1px solid #e6ecf5;margin-top:17px;padding-top:12px}summary{color:#2052bb;cursor:pointer;font-weight:600}textarea{width:100%;height:298px;resize:vertical;border:1px solid #cdd9ee;border-radius:9px;background:#fafcff;padding:13px;font:14px/1.6 Consolas,"Microsoft YaHei",monospace;color:#19345f;margin:12px 0}button:disabled{background:#eef1f6;color:#8591a5;border-color:#e8edf6;cursor:default}footer{padding:5px 0 27px;font-size:13px;color:#5e7291}.space{margin-top:15px}kbd{background:#edf2fd;border-radius:5px;padding:2px 6px;color:#25498c;white-space:nowrap}input[hidden],[hidden]{display:none!important}
+@media(max-width:720px){.slots{grid-template-columns:1fr}.slot,.box{padding:15px}.lead{font-size:14px}main{padding-top:19px}.table{font-size:12px}td,th{padding:8px 6px}nav{font-size:14px;gap:13px}button{padding:6px 11px}#tabs button{padding:6px 8px}.slot p{margin:6px 0}h2{font-size:17px}}
+</style></head>
+<body><header><div><strong>Super Agent　<span>本机处理</span></strong><nav><a href="index.html#health">如何导出</a><a href="diagnostics.html">单份日志</a><a href="index.html#desktop">桌面练习</a></nav></div></header>
+<main><div class="label">WINDOWS　/　内网复核</div><h1>两次工作，哪次更顺手？</h1>
+<p class="lead">用同一台电脑和相近的工作量，对照两次诊断记录。建议先看普通多会话，再用同样的任务多开桌面助手。也可以只载入一份，查看本次读数。</p>
+<div class="slots"></div>
+<div class="row"><div class="actions"><button id="demo">看一组示例</button><button id="clear">清空页面</button></div><small>支持 0.5.x 至 0.7.x 的 Windows x64 诊断 JSON，每份最多 2 MiB。</small></div>
+<section class="box" id="summary" hidden><div class="row summary"><h2>本次对照 <span id="kind" class="tag"></span></h2><div class="actions" id="tabs"></div></div>
+<p id="warning" role="status"></p><div class="scope" id="tip"></div><div class="table" tabindex="0"><table><thead><tr><th scope="col">指标</th><th scope="col">A 参考</th><th scope="col">B 对照</th><th scope="col">B 减 A</th></tr></thead><tbody></tbody></table></div>
+<div class="hint" id="notes"></div><details id="preview"><summary>预览精简反馈</summary><p class="small">仅保留版本、计数与汇总指标。不会输出文件名、原始时间、标记内容、地址、密钥、任务编号或自由文本。请按公司规定检查。</p><textarea id="out" readonly aria-label="反馈预览"></textarea><button class="primary" id="save">另存精简反馈</button></details></section>
+<section class="box"><h2>怎样取得可比的结果</h2>
+<ul><li>在同一台机器上，固定模型、网络、批次并发和会话内容。先用获准的样例完成一轮。只改变一项条件，例如增加一次本机听写。</li>
+<li>两次都在同一操作位置按 <kbd>Ctrl + Shift + M</kbd> 标记。约两分钟后到“模型设置 → 查看诊断 → 只看附近”刷新并分别导出。片段只包含已有的记录，采样频率会改变。</li>
+<li>若系统可用内存接近下限，优先调低新后台任务数，注意是否有人为等待或模型限流。工作集反映系统当时保留的内存页，不是整个电脑的内存占比。复测时请再次检查结果。</li></ul>
+<p class="small">页面没有网络请求和持久化存储。清空页面不会改变原文件。生成的反馈保存在你选择的位置，需自行判断能否发给他人。</p>
+</section></main><footer>记录是离散采样，短暂峰值可能被错过。差值不代表因果关系。模型真实质量和工作是否完成仍需要人工判断。</footer>
+<script>
+'use strict'
+const $=s=>document.querySelector(s)
+const slots=[],state=[null,null],token=[0,0]
+let page=0
+const titles=['工作台内存','交互时间','工作事件']
+const tip=['工作集和提交量单位均为 MiB，二者不能相加。桌面分项已计入总数。只统计完整样本，旧版没有该分项时保留空位。','单位为毫秒，斜线后为样本数。听写总时长包含等候、讲话、识别。视觉回复包括测试数字图。没有事件时无法反推出等待时间。','每项按当前日志窗口计数。导出片段和完整记录的时长不同，数量多不代表更好或更差。记录条数有上限。']
+const ms=[['聊天区就绪','chat_ready'],['面板就绪','panel_ready'],['排队时间','task_start','queueMs'],['面板首次返回','first_chunk'],['面板单次模型调用','model_done'],['单项任务完成','task_done'],['听写总时间','voice_total'],['语音识别','voice_recognition'],['视觉回复','vision_response']]
+const counters=[['任务完成','task_done'],['出现限额拒绝','quota_exhausted'],['切换备用','quota_switch'],['网关异常','gateway_error'],['收起旧内容','history_trim'],['本机听写','desktop_speech'],['本机预览','desktop_capture'],['已批准一步','desktop_running'],['写入读回一致','desktop_readback'],['桌面主动接管','desktop_stop'],['结果未知','desktop_uncertain'],['预览过期','desktop_expired'],['桌面异常','desktop_error']]
+const good=(v,m=134217728)=>Number.isSafeInteger(v)&&v>=0&&v<=m
+const med=a=>{if(!a.length)return null;const s=a.slice().sort((a,b)=>a-b);return (s[(s.length-1)>>1]+s[s.length>>1])/2}
+const mx=a=>a.length?Math.max(...a):null
+function validate(obj){
+ if(!obj||typeof obj.version!=='string'||!/^0\.[567]\.\d{1,3}$/.test(obj.version)||obj.platform!=='win32'||obj.arch!=='x64'||!Array.isArray(obj.entries)||obj.entries.length>2400)throw Error('format')
+ const s=obj.samples===undefined?[]:obj.samples
+ if(!Array.isArray(s)||s.length>1440||obj.sampleUnit&&obj.sampleUnit!=='MiB')throw Error('size')
+ const valid=s.filter(r=>r&&r.complete===true&&typeof r.time==='string'&&r.time.length<=36&&Number.isFinite(Date.parse(r.time))&&r.processes>0&&good(r.processes,65535)&&r.measured===r.processes&&r.total>0&&r.ws>0&&r.available<=r.total&&['ws','commit','web','engine','service','window','other','available','total'].every(k=>good(r[k])))
+ const list=k=>valid.map(r=>r[k]).filter(v=>good(v))
+ const desk=valid.filter(r=>good(r.desktop)&&r.desktop<=r.ws).map(r=>r.desktop)
+ const rows=obj.entries.filter(e=>e&&typeof e.event==='string')
+ const count=k=>rows.filter(e=>e.event===k).length
+ const durations=ms.map(([name,k,key='ms'])=>{const values=rows.filter(e=>e.event===k&&good(e[key],86400000)).map(e=>e[key]);return [name,med(values),values.length]})
+ const code=Number(obj.version.split('.')[1])
+ const ops=counters.map(([name,k])=>[name,k.startsWith('desktop_')&&code<7?null:count(k)])
+ const clip=typeof obj.clip?.at==='string'&&Number.isFinite(Date.parse(obj.clip.at))
+ const result={version:obj.version,clip,memory:med(list('total')),demo:false,missed:s.length-valid.length,pages:[
+ [['完整样本',valid.length],['排除样本',s.length-valid.length],['工作集 · 中位',med(list('ws'))],['工作集 · 最高',mx(list('ws'))],['私有提交量 · 最高',mx(list('commit'))],['网页界面 · 最高',mx(list('web'))],['引擎 · 最高',mx(list('engine'))],['桌面助手 · 最高',mx(desk)],['桌面有占用的样本',desk.length?desk.filter(x=>x>0).length:null],['系统可用 · 最低',valid.length?Math.min(...list('available')):null],['内存紧张样本',valid.length?valid.filter(r=>r.pressure==='low').length:null],['前台请求 · 最多',mx(list('foreground'))],['后台任务 · 最多',mx(list('background'))]],durations,ops]}
+ if(!valid.length&&!ops.some(r=>r[1])&&!durations.some(r=>r[2]))throw Error('insufficient')
+ return result
+}
+function rowFor(i,j){
+ const a=state.map(r=>r?.pages[i][j])
+ const name=(a[0]||a[1])[0]
+ const fmt=x=>x==null?'—':String(x)
+ const value=x=>!x||x[1]==null?'—':fmt(x[1])+(x.length>2?' / '+x[2]:'')
+ const delta=a[0]?.[1]!=null&&a[1]?.[1]!=null?a[1][1]-a[0][1]:null
+ return [name,value(a[0]),value(a[1]),delta>0?'+'+delta:fmt(delta)]
+}
+const describe=r=>!r?'未选择':(r.demo?'示例 · ':'')+'v'+r.version+' · '+(r.clip?'问题片段':'完整导出')+' · '+r.pages[0][0][1]+' 个完整样本'
+function refresh(reset=true){
+ const example=state.find(Boolean),demo=!!example?.demo
+ $('#summary').hidden=!example
+ $('#demo').textContent=demo?'退出示例':'看一组示例'
+ $('#demo').disabled=!!example&&!demo
+ $('#save').disabled=!example||demo
+ if(reset)$('#preview').open=false
+ state.forEach((r,i)=>{
+  const el=slots[i]
+  el.classList.toggle('active',!!r)
+  const label=el.querySelector('p');label.className='';label.textContent=r?describe(r):'可拖入文件或点击选择。仅在当前页面提取统计值。'
+  el.querySelector('button').textContent=r&&!demo?'更换记录':'选择记录'
+  el.querySelectorAll('button')[1].hidden=!r||demo
+ })
+ if(!example){$('#out').value='';$('tbody').replaceChildren();$('#warning').textContent='';$('#notes').textContent='';return}
+ $('#kind').textContent=demo?'模拟数据':state.every(Boolean)?'两份记录':'一份记录'
+ const warn=[]
+ if(demo)warn.push('下面是虚构的演示数据，仅用于熟悉页面。载入自己的文件会自动清空示例。')
+ if(state.every(Boolean)&&state[0].clip!==state[1].clip)warn.push('这两次记录的范围不同。建议两次都选择问题片段，比较事件计数时尤其要注意。')
+ if(state.every(r=>r?.memory)&&Math.abs(state[0].memory-state[1].memory)>1024)warn.push('两份记录的系统总内存差异较大。不要把硬件差异解释成程序变化。')
+ if(state.some(r=>r&&!r.pages[0][0][1]))warn.push('有一份缺少完整内存样本。请检查内存记录是否开启，或稍后重新导出。')
+ if(state.some(r=>r?.pages[2].some(([name,n])=>name==='结果未知'&&n>0)))warn.push('记录里有结果未知的桌面动作。请先核对目标窗口，避免重复操作。')
+ $('#warning').textContent=warn.join(' ')
+ $('#tip').textContent=tip[page]
+ $('#notes').textContent=['样本按次数统计，采样间隔会变化。各分项最高值不一定同时出现。','表中时间为中位数，仅统计存在有效计时的事件。','横线表示缺少记录或本版不支持。0 表示在这一段没有计到相应事件。'][page]
+ const lines=['# Super Agent 内网复核','',...state.map((s,i)=>(i?'B 对照　':'A 参考　')+describe(s)),'',...warn,'','仅供核对，样本非等间隔。差值不等同于优化效果。']
+ $('tbody').replaceChildren()
+ for(const [i,t]of titles.entries()){
+  $('#tabs').children[i].setAttribute('aria-pressed',String(i===page))
+  lines.push('','## '+t,'',tip[i],'','| 指标 | A | B | B 减 A |','|---|---:|---:|---:|')
+  for(let j=0;j<example.pages[i].length;j++){
+   const cells=rowFor(i,j)
+   lines.push('| '+cells.join(' | ')+' |')
+   if(i!==page)continue
+   const tr=document.createElement('tr')
+   for(const cell of cells){const td=document.createElement('td');td.textContent=cell;tr.append(td)}
+   $('tbody').append(tr)
+  }
+ }
+ $('#out').value=lines.join('\n')+'\n'
+}
+function clear(){state.fill(null);token[0]++;token[1]++;page=0;refresh()}
+async function point(i,file){
+ if(!file)return
+ if(state.some(r=>r?.demo))clear()
+ const n=++token[i]
+ state[i]=null
+ refresh()
+ try{
+  if(file.size>2097152)throw Error('size')
+  const v=validate(JSON.parse((await file.text()).replace(/^\uFEFF/,'')))
+  if(n!==token[i])return
+  state[i]=v;refresh()
+ }catch{
+  if(n!==token[i])return
+  const p=slots[i].querySelector('p')
+  p.textContent='没有可用样本，或文件格式、大小不符。请选择 Super Agent 导出的诊断 JSON。'
+  p.className='fault'
+ }
+}
+for(let i=0;i<2;i++){
+ const el=document.createElement('div')
+ el.className='slot'
+ el.innerHTML='<h2><b>'+(i?'B':'A')+'</b>'+(i?'对照状态':'参考状态')+'</h2><p aria-live="polite"></p><div class="actions"><button class="primary"></button><button>清空这一份</button></div><input hidden type="file" accept=".json,application/json">'
+ $('.slots').append(el);slots.push(el)
+ const f=el.querySelector('input')
+ f.id='local'+i
+ f.onchange=()=>{const file=f.files[0];f.value='';point(i,file)}
+ el.querySelector('button').onclick=()=>f.click()
+ el.querySelectorAll('button')[1].onclick=()=>{token[i]++;state[i]=null;refresh()}
+ el.ondragover=e=>{e.preventDefault();el.classList.add('focus')}
+ el.ondragleave=()=>el.classList.remove('focus')
+ el.ondrop=e=>{e.preventDefault();el.classList.remove('focus');point(i,e.dataTransfer.files[0])}
+}
+for(const [i,t]of titles.entries()){
+ const b=document.createElement('button');b.textContent=t
+ b.onclick=()=>{page=i;refresh(false)}
+ $('#tabs').append(b)
+}
+document.ondragover=document.ondrop=e=>e.preventDefault()
+$('#clear').onclick=clear
+$('#demo').onclick=()=>{
+ if(state.some(Boolean)){clear();return}
+ for(let i=0;i<2;i++){
+  const doc={version:'0.7.0',platform:'win32',arch:'x64',entries:[{event:'task_start',queueMs:540},{event:'first_chunk',ms:740+20*i},{event:'task_done',ms:4250}],samples:[]}
+  if(i)doc.entries.push({event:'desktop_speech'},{event:'voice_total',ms:3520},{event:'voice_recognition',ms:101},{event:'desktop_capture'},{event:'desktop_readback'})
+  for(let n=0;n<8;n++){
+   const desktop=i&&n>1&&n<6?338:0
+   doc.samples.push({ws:685+n*8+desktop,commit:884+n*9+desktop,time:new Date(n*10000).toISOString(),processes:15,measured:15,complete:true,web:395+n*8,engine:235,service:34,window:18,desktop,other:3,total:16332,available:3350-desktop,foreground:3,background:2})
+  }
+  state[i]={...validate(doc),demo:true}
+ }
+ refresh()
+}
+$('#save').onclick=()=>{
+ if(!state.some(Boolean)||state.some(r=>r?.demo))return
+ const url=URL.createObjectURL(new Blob(['\uFEFF',$('#out').value],{type:'text/markdown;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='SuperAgent-实测对照.md';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+refresh()
+</script></body></html>

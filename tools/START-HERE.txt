@@ -1,0 +1,25 @@
+xSuperAgent 0.7.0    /    Windows x64
+
+1. 完整解压后双击 SuperAgent.exe。首次启动会在当前用户目录准备运行文件。
+   程序未签名，请核对来源和 SHA-256，并遵守设备上的软件准入要求。
+2. 点击右侧“离线演示”，无需密钥。按 Ctrl + Shift + J 可打开或收起面板。
+3. 先看 docs\index.html 中的本地图文指南。examples\sample.xlsx 包含一份
+   模拟的缺陷表和一份需求表。任务预览和桌面练习不需要接入模型。
+4. 在“模型与设置”里配置允许使用的模型服务。先用无敏感信息的样例测试。
+   屏幕图像要额外确认。请勿用桌面助手执行付款、删除或提交等重要操作。
+5. 遇到问题按 Ctrl + Shift + M 记录时间。两分钟后可导出诊断片段，
+   用 docs\diagnostics.html 在本机查看，或用 docs\compare.html 对照两次日志。
+   不要在公开 Issue 中提交原始日志、业务截图或密钥。
+
+程序与设置分开保存。升级前彻底退出窗口和托盘，备份旧 EXE 和整个
+%LOCALAPPDATA%\PersonalHarness 后更新。回退时配合恢复升级前的完整备份。
+如使用早期的本地试用构建，本版可能重建依赖缓存。
+
+Windows x64, .NET Framework 4.8, WebView2 Runtime and Windows PowerShell are required.
+Extract the ZIP, then open SuperAgent.exe. The interface is primarily in Chinese.
+The program is unsigned. Verify its origin and checksum before use.
+The first-run demo and the local form exercise do not need an API key.
+
+Source and documentation    https://github.com/xupeigan/xSuperAgent
+Releases                    https://github.com/xupeigan/xSuperAgent/releases
+Notices and source links    THIRD_PARTY_NOTICES.md

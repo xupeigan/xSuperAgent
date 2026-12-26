@@ -1,0 +1,25 @@
+xSuperAgent
+Copyright 2026 xupeigan and xSuperAgent contributors
+
+The original xSuperAgent code is provided under the Apache License, Version 2.0.
+https://github.com/xupeigan/xSuperAgent
+
+This independent project integrates DeepSeek Harness (MIT, Copyright (c) 2026
+DeepSeek) and selected MiniSkydive modules (MiG-NJU, Apache License 2.0).
+It is not an official release of either upstream project.
+
+MiniSkydive integration changes by xSuperAgent in 2026
+The actions, audio and context package initializers have been replaced to avoid
+implicit loading of executors, network services and devices. The runtime uses
+the selected parser, memory, ASR, VAD, configuration and type modules.
+
+The optional speech worker in the Windows distribution uses SenseVoiceSmall by
+FunAudioLLM / FunASR, Alibaba Group. The INT8 ONNX conversion and tokens are
+from MiniSkydive for Windows. Separate model terms apply.
+https://huggingface.co/FunAudioLLM/SenseVoiceSmall
+https://github.com/QwenAudio/SenseVoice/blob/995f3f014d60436dd3f0272b1cad4daa6a46d35c/MODEL_LICENSE.md
+
+The Windows package also includes libvips, used as a shared library by sharp.
+Its third-party terms, source locations, replacement instructions and notices for
+other dependencies are in THIRD_PARTY_NOTICES.md and the accompanying licenses.
+The xSuperAgent license does not replace licenses of third-party components.

@@ -1,0 +1,18 @@
+name: 功能建议 · Feature
+description: 说明希望简化的操作或开发流程
+title: "[Feature] "
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: 你在做什么工作
+      description: 用虚构材料说明当前步骤和最耗时的环节。
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: 如何判断改进有效
+      description: 例如减少几次手动切换、少填哪些字段、哪些动作应等待确认。
+    validations:
+      required: true

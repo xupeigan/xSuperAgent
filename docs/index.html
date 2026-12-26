@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>xSuperAgent · 个人工作台使用指南</title>
+<style>
+:root{--ink:#142341;--body:#435575;--blue:#224fcc;--pale:#edf3ff;--border:#dbe4f2;--green:#006a54}
+*{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:var(--body);font:16px/1.76 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
+main,header,footer,nav{max-width:1190px;width:92%;margin:auto}header,footer,.brand,.next,.top,.meter,.links{display:flex;align-items:center;gap:12px}header,footer,.next,.top{justify-content:space-between}
+header{padding:26px 0}header svg{width:36px;height:36px}.brand{color:var(--ink);font-size:21px;font-weight:700;white-space:nowrap;gap:9px}.release{padding:3px 9px;font-size:13px;font-weight:600;background:var(--pale);color:var(--blue);border-radius:6px}
+a{color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:#102e94}.links{gap:22px;font-size:14px;font-weight:600}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 1px 13px;scrollbar-width:thin}nav a{white-space:nowrap;text-decoration:none;display:block;border:1px solid transparent;border-radius:10px;padding:9px 15px;font-weight:550;font-size:15px;color:#465b79}
+nav a span{margin-right:8px;font:600 13px 'Segoe UI';opacity:.72}nav a:hover{background:#ecf0f7}nav a[aria-current]{background:white;color:var(--blue);border-color:var(--border);box-shadow:0 3px 6px #23335806}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #8aabff;outline-offset:2px}
+h1,h2,p,figure,ol{margin:0}b,h1,h2,strong{color:var(--ink)}h1{font-size:clamp(25px,3.1vw,39px);line-height:1.32;letter-spacing:-.018em;margin:10px 0 15px;font-weight:700}h2{font-size:18px;margin:0 0 5px}.lead{color:#405675;font-size:17px;line-height:1.8}.label{color:var(--blue);font:650 13px "Segoe UI","Microsoft YaHei UI";letter-spacing:.08em}article{border:1px solid var(--border);border-radius:22px;overflow:hidden;background:white;box-shadow:0 10px 30px #21375606}article[hidden]{display:none}.story{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(330px,.87fr)}.copy{padding:clamp(23px,3.4vw,48px)}ol{padding:0;list-style:none;counter-reset:step;margin:25px 0 20px}li{position:relative;counter-increment:step;padding:0 0 18px 40px}li:last-child{padding-bottom:0}li:before{content:counter(step);position:absolute;top:2px;left:0;line-height:26px;width:26px;color:var(--blue);background:var(--pale);font-size:14px;font-family:"Segoe UI";font-weight:600;text-align:center;border-radius:8px}li p{margin-top:3px;line-height:1.75;font-size:15px}
+.note,.tip,.formula{padding:14px 18px;border-radius:12px;font-size:15px;line-height:1.7;margin-top:17px}.note{background:#eef4ff;color:#254a93}.tip{background:#fff5e5;color:#7b4a0e}.formula{background:#edf8f6;color:var(--green)}.formula b{color:var(--green)}kbd,code{font:550 .9em Consolas,'Microsoft YaHei UI',monospace;padding:.1em .32em;border-radius:4px;background:#f1f4fa;color:#273b62}kbd{white-space:nowrap;border:1px solid #dbe3f3}summary{cursor:pointer;color:var(--blue);font-weight:600}details{margin-top:17px;font-size:15px}details p{margin-top:7px}
+.visual{background:#eaf0fc;padding:26px 7%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px}.shot[hidden]{display:none!important}.shot{display:block;background:white;box-shadow:0 12px 35px #1d437a13;border:1px solid #d5e0f4;border-radius:14px;overflow:hidden;cursor:zoom-in;padding:0;max-width:100%}.shot img{display:block;object-fit:contain;width:auto;max-width:100%;max-height:617px}figcaption,.tiny{font-size:13px;color:#54688b;line-height:1.6;text-align:center}.visual .switch{border:1px solid #dae4f4;border-radius:9px;padding:3px;background:#f9fbff;display:flex;align-items:center;gap:3px}.switch button,dialog button{color:#415570;background:transparent;cursor:pointer;border:none;font-family:inherit;font-size:14px;font-weight:600;line-height:1.5;padding:7px 17px;border-radius:7px}.switch [aria-pressed=true]{background:#2458d8;color:white}.wide{padding:27px 36px}.wide .shot{max-width:100%;margin:17px auto 12px}.wide img{max-width:100%;max-height:unset;width:870px}
+.next{border-top:1px solid var(--border);padding:17px clamp(20px,3vw,44px);gap:8px;font-size:14px;background:white;flex-wrap:wrap}.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#285ade;color:#fff;text-decoration:none;border-radius:9px;padding:10px 16px;font-weight:600;font-size:15px}.cta:hover{background:#1846bb;color:white}.linkrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:23px;font-size:15px}.next .cta:after{content:'→';font-size:18px}.mid{padding:0 30px 26px}.dual{display:grid;grid-template-columns:1fr 1fr;gap:18px}.standalone{padding-bottom:24px}footer{padding:19px 0 36px;font-size:13px;line-height:1.65;color:#56708e;flex-wrap:wrap}
+dialog{border:1px solid var(--border);border-radius:18px;padding:14px;max-width:96vw;max-height:96vh;margin:auto}dialog::backdrop{background:#0c1e3fb0}dialog img{max-width:90vw;max-height:81vh;display:block;object-fit:contain}dialog .top{padding:0 8px 9px;font-weight:600;font-size:14px;color:var(--ink)}dialog button{color:var(--blue);background:var(--pale)}
+.arch{border:1px solid #d3dff2;background:#f9fbff;border-radius:18px;width:100%;padding:21px}.layers{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}.layer{border:1px solid #dbe5f3;background:white;border-radius:12px;text-align:center;padding:15px 7px}.layer b{display:block;margin-bottom:4px;font-size:16px}.layer.ours{background:#e6f6f1;border-color:#cfeae1;color:var(--green)}.layer.ours b{color:var(--green)}.layer.bind{background:#2355d4;color:#eff4ff;border:none}.layer.bind b{color:white}.span{grid-column:1/-1}.connector{color:#486690;text-align:center;line-height:1.35;font-size:14px;padding:10px 0}.legend{color:#405777;font-size:14px}.legend strong{color:var(--green)}
+@media(max-width:840px){.story{grid-template-columns:1fr}.visual{padding:24px}.shot img{max-height:550px}.links{gap:12px}header{gap:12px;flex-wrap:wrap;padding:18px 0}nav a{padding:8px 11px}.brand{font-size:19px}.wide{padding:18px}.dual{grid-template-columns:1fr;gap:0}.copy{padding:27px}.links{font-size:13px}.mid{padding:0 25px 22px}.next .cta{font-size:14px}footer{display:block}footer a{display:block;margin-top:8px}}
+@media(max-width:460px){.copy{padding:23px 19px}.visual{padding:20px 14px}h2{font-size:17px}.links{flex-wrap:wrap}.layer b{font-size:14px}.layer{padding:12px 5px;font-size:13px}.arch{padding:12px}.lead{font-size:16px}li{padding-left:35px}.next{align-items:flex-start}.switch button{padding:7px 12px}}
+@media print{nav,.next,.links,.switch,dialog,footer{display:none!important}article[hidden],article{display:block;break-after:page;border:none}main{width:100%}.story{display:grid;grid-template-columns:1.2fr 1fr}.visual,.copy{padding:12px}.shot img{max-height:530px}body{font-size:14px;background:white}.lead{font-size:15px}}
+#desktop .switch{max-width:100%;flex-wrap:wrap;justify-content:center}#desktop .switch button{padding:7px 11px}
+#desktop .copy{padding-block:34px}#desktop a{font-weight:650}#desktop .visual{padding-inline:4%}
+@media(max-width:460px){#desktop .switch button{padding:6px 7px}}
+</style></head>
+<body><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+<defs><linearGradient id="g" x1="5" y1="0" x2="44" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#588bff"/><stop offset="1" stop-color="#204fe8"/></linearGradient></defs>
+<rect x="1" y="1" width="46" height="46" rx="14" fill="url(#g)"/>
+<path d="m10 26 13-7a2 2 0 0 1 2 0l13 7-13 7a2 2 0 0 1-2 0z" fill="#bdd8ff"/>
+<path d="m10 20 13-7a2 2 0 0 1 2 0l13 7-13 7a2 2 0 0 1-2 0z" fill="white"/>
+<path d="m12 32 11 6a2 2 0 0 0 2 0l11-6" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M36 6q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="white"/>
+</svg>
+ Super Agent <span class="release">0.7.0</span></div><div class="links"><a href="../examples/sample.xlsx" download>下载练习表</a><a href="../examples/practice.html">模型对照练习</a><a href="diagnostics.html">诊断解读</a></div></header>
+<nav aria-label="指南章节"></nav><main>
+<article id="start" data-name="开始使用"><div class="story"><section class="copy">
+<div class="label">个人工作台　/　WINDOWS x64</div><h1>一份清单，交办一批工作</h1>
+<p class="lead">左边继续用 DeepSeek Harness 聊天。右边的 Super Agent 能逐项办理、记录进度，把需要你判断的问题集中起来。</p>
+<ol><li><h2>解压后双击 SuperAgent.exe</h2><p>第一次打开会在本机释放组件。读完原版说明后，用 <kbd>Ctrl + Shift + J</kbd> 打开或收起面板。</p></li>
+<li><h2>先试 6 条离线样例</h2><p>在右侧点“离线演示”。试试暂停、继续和“进度文件”。用过模型后，演示入口移到“模型与设置”。</p></li>
+<li><h2>导入 24 条模拟缺陷</h2><p>把随包的“sample.xlsx”拖到面板，写清完成标准，再点“预览”。保留第一行为列名，25 行就会变成 24 项任务。按“支付”筛选可先试 5 项。</p></li></ol>
+<div class="note">不接模型也能预览清单、调整顺序、保存草稿。想试桌面操作，可直接打开<a href="#desktop">三行练习</a>。</div>
+<details><summary>从旧版本更新</summary><p>退出旧版窗口和托盘，备份旧 EXE 与 <code>%LOCALAPPDATA%\PersonalHarness</code>，再覆盖 EXE。新窗口恢复后，检查任务、会话和模型。若要回退，旧程序应配合完整旧备份。</p></details>
+<details><summary>首次打开需要什么</summary><p>Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime、系统允许的 PowerShell 以及可写的个人目录。程序未签名，若公司限制运行，请按内部流程申请准入。无需另装 Node 或 DeepSeek Harness。</p></details>
+</section><figure class="visual"><div class="switch"><button data-show="home" aria-pressed="true">导入清单</button><button data-show="preview" aria-pressed="false">对应列名</button></div><button class="shot" data-key="home" aria-label="放大导入清单截图" ><img alt="导入清单" src="screens/import.png"></button><button class="shot" data-key="preview" aria-label="放大对应列名截图" hidden><img alt="对应列名" src="screens/columns.png"></button><figcaption>样例数据，点击图片可放大</figcaption></figure></div></article>
+<article id="models" data-name="模型与备用" hidden><div class="story"><section class="copy"><div class="label">模型与设置　/　共用模型</div><h1>接入 GLM 和 DeepSeek</h1>
+<p class="lead">按网关实际提供的接口选择协议。公司连接地址和密钥只在你自己的电脑填写。</p>
+<ol><li><h2>先测试主模型</h2><p>添加模型，填写显示名、模型 ID 和服务地址。核对生成的路径，OpenAI Chat 通常以 <code>/v1/chat/completions</code> 结尾，Anthropic Messages 以 <code>/v1/messages</code> 结尾。</p></li>
+<li><h2>确认支持工具调用</h2><p>“测试连接”会发一条简单请求。“保存并应用”会重载聊天窗口。再次进入这个模型，点“测试工具调用”，用两次请求验证工具回执。</p></li>
+<li><h2>需要时再设置备用</h2><p>在“额度用尽后自动切换”中选“设置备用”。核对目标并明确同意后保存。备用需要足够的上下文、输出能力及兼容的推理设置。</p></li></ol>
+<div class="tip">两边必须都能接收本次工作材料。备用服务会收到相关对话、工具结果和可能涉及的项目内容。模型各自使用自己的凭据。</div>
+<details><summary>什么情况会自动切换</summary><p>仅当明确提示余额或额度耗尽、且尚未开始输出。每次请求最多切换一次，之后约五分钟优先走备用，再试主模型。支持两种协议之间切换。认证错误、普通限流、超时、断流不会触发切换。测试连接和工具探测不走自动切换。</p></details>
+</section><figure class="visual"><button class="shot" data-key="route" aria-label="放大设置备用截图" ><img alt="设置备用" src="screens/fallback.png"></button><figcaption>图中为本机模拟接口，请使用获准的公司地址</figcaption></figure></div></article>
+<article id="tasks" data-name="批量委派" hidden><div class="story"><section class="copy">
+<div class="label">从预览到复核　/　按批授权</div><h1>先定完成标准，再交付</h1>
+<p class="lead">你决定要分析到哪一步、能改哪些文件、哪几项要跑测试。模型能生成计划，启动前由你核对。</p>
+<div class="note"><b>可以这样写</b><br>逐条核对复现条件、已知证据和还缺少的材料。按问题类型汇总，标注编号。仅分析，先不改代码。</div>
+<ol><li><h2>分配工作</h2><p>支持 Excel、CSV、粘贴文本。复杂目标可点“拆分”请模型列计划。预览内核对已选行、顺序和前置项。</p></li>
+<li><h2>把授权限制到需要的项</h2><p>只在可信项目开放路径和测试预设。单独选出可写的序号。面板的授权不会限制原版聊天里的操作。只看材料时不选项目。</p></li>
+<li><h2>重点看待决定、待核实和证据</h2><p>可指定第 5、9 项独立复核，勾选整批自动汇总。进度会保存为 Markdown。完成后点击报告里的编号可回到原记录，继续追问或导出。</p></li></ol>
+<div class="formula">普通委派默认同时跑 2 项。切到其他会话后，任务会接着做。需要通知时，在设置里开启托盘提醒。</div>
+</section><figure class="visual"><div class="switch"><button data-show="preview" aria-pressed="true">核对委派</button><button data-show="finish" aria-pressed="false">工作小结</button></div><button class="shot" data-key="preview" aria-label="放大核对委派截图" ><img alt="核对委派" src="screens/batch.png"></button><button class="shot" data-key="finish" aria-label="放大工作小结截图" hidden><img alt="工作小结" src="screens/summary.png"></button><figcaption>编号随选择与排序改变，最终按预览确认</figcaption></figure></div></article>
+<article id="room" data-name="多席讨论" hidden><div class="story"><section class="copy">
+<div class="label">多 AI 讨论　/　对照证据</div><h1>把争议交给不同角色</h1>
+<p class="lead">常规复核可用双人模式。遇到难题，再请主分析、质疑者、验证者从不同角度核对。</p>
+<ol><li><h2>先确认议题与材料</h2><p>首页选“多 AI 讨论”。可以设置 2～6 位角色、每位的模型和关注点，共 1～3 轮。讨论只使用提供的材料，不改项目。</p></li>
+<li><h2>选自由讨论或独立作答</h2><p>自由讨论可回应同一轮前面的发言。独立作答时先各自判断，下一轮再交换意见。成员依次发言，完成一席就保存，最后由第一席汇总。</p></li>
+<li><h2>只问关键角色，或再问全体</h2><p>打开完成的单项，选追问对象。只问一席产生一次请求。全体追问包含一轮发言和汇总。需要留档时导出 Markdown。</p></li></ol>
+<div class="formula"><b>先估算调用次数</b><br>3 席 × 2 轮 ＋ 1 次汇总 ＝ 每项 7 次。可先挑有分歧的少数条目。重试、备用、追问和整批小结另计。</div>
+<details><summary>两席用了同一个模型怎么办</summary><p>即使角色名不同，结论也可能高度相关。额度切换后尤其要核对实际发言模型和证据。长观点会节选，原文可回到单项记录查看。</p></details>
+</section><figure class="visual"><div class="switch"><button data-show="room" aria-pressed="true">安排席位</button><button data-show="reply" aria-pressed="false">点名追问</button></div><button class="shot" data-key="room" aria-label="放大安排席位截图" ><img alt="安排席位" src="screens/discussion.png"></button><button class="shot" data-key="reply" aria-label="放大点名追问截图" hidden><img alt="点名追问" src="screens/follow-up.png"></button><figcaption>示例中的答复来自模拟模型</figcaption></figure></div></article>
+<article id="chat" data-name="长会话与批注" hidden><div class="copy standalone">
+<div class="label">原版聊天　/　保留草稿</div><h1>选中一句话，就地补充意见</h1>
+<p class="lead">原版已有“引用文本”。现在旁边多了“批注”。写完先看预览，点“加入草稿”，确认原有输入和引用内容后再自行发送。</p></div>
+<figure class="visual wide"><div class="switch"><button data-show="annotation" aria-pressed="true">预览批注</button><button data-show="quote" aria-pressed="false">找到入口</button></div><button class="shot" data-key="annotation" aria-label="放大预览批注截图" ><img alt="预览批注" src="screens/quote.png"></button><button class="shot" data-key="quote" aria-label="放大找到入口截图" hidden><img alt="找到入口" src="screens/select.png"></button><figcaption>点击图片放大查看。输入位置发生变化时请手动复制预览。</figcaption></figure>
+<div class="mid dual"><div class="note"><b>需要一直看旧消息</b><br>停在阅读处即可。长历史优先处理附近的回复。向上滚动可继续加载。设置里可以单独关闭两个长会话选项。</div><div class="formula"><b>读完回到最新消息</b><br>较长历史在最新位置空闲一段时间后，会收起已保存的早期范围。正在生成、有草稿、选中文字或停在旧消息时会保留当前范围。</div></div></article>
+<article id="desktop" data-name="桌面助手" hidden><div class="story"><section class="copy">
+<div class="label">MINISKYDIVE　/　本地练习</div><h1>先改口，再确认写入</h1>
+<p class="lead">打开面板的“桌面助手”。这一轮只用本机的三个空白框，键盘就能试，不需要模型和麦克风。</p>
+<ol><li><h2>先说要填第二行</h2><p>输入“在第二行输入测试通过”，点“打开本地练习表”。核对红点和原文。此时还没有写入。</p></li>
+<li><h2>改到第三行</h2><p>点“改口”，把指令改成“在第三行输入测试通过”。也可以保留原句，换行补充“改到第三行”。再次打开练习表，点“预览填写”。</p></li>
+<li><h2>只确认这一步</h2><p>看到红点在第三行、内容为“测试通过”，再点“确认这一步”。检查第三行读回一致、第二行仍空白。结束本轮，关闭练习表。</p></li></ol>
+<div class="note">勾选“显示桌面悬浮条”，缩到托盘也能用。<kbd>Ctrl + Alt + J</kbd> 查看，<kbd>Ctrl + Alt + 空格</kbd> 听写一句，<kbd>Ctrl + Alt + X</kbd> 接管。已送出的动作无法撤销。</div>
+<details><summary>怎样查看工作窗口</summary><p>先用“测试模型能否看图”里的随机图检验获准的接口。选窗口后先在本机预览，拖选最小范围，确认接收地址后再发图。不能填的网页和 Excel 请手动粘贴。见 <a href="USAGE.md">接入说明</a>。</p></details>
+<details><summary>怎样从原版会话交接</summary><p>支持工具的聊天中输入“请用桌面助手查看这个窗口”。到面板选择目标，完成后可编辑文字并填入新会话草稿、转为委派或交给多 AI 讨论。选择图片接收方和执行动作都须由你确认。</p></details>
+</section><figure class="visual"><div class="switch"><button data-show="desk" aria-pressed="true">入口</button><button data-show="confirm" aria-pressed="false">确认</button><button data-show="receipt" aria-pressed="false">结果</button><button data-show="dock" aria-pressed="false">悬浮条</button></div><button class="shot" data-key="desk" aria-label="放大桌面助手入口截图" ><img alt="桌面助手入口" src="screens/home-desktop.png"></button><button class="shot" data-key="confirm" aria-label="放大桌面助手确认截图" hidden><img alt="桌面助手确认" src="screens/confirm.png"></button><button class="shot" data-key="receipt" aria-label="放大桌面助手结果截图" hidden><img alt="桌面助手结果" src="screens/result.png"></button><button class="shot" data-key="dock" aria-label="放大桌面助手悬浮条截图" hidden><img alt="桌面助手悬浮条" src="screens/dock.png"></button><figcaption>点击截图放大。练习用的空白窗口没有提交按钮。</figcaption></figure></div></article>
+<article id="health" data-name="卡顿与日志" hidden><div class="story"><section class="copy">
+<div class="label">现场记录　/　保存在本机</div><h1>卡顿时先标记，稍后再查</h1>
+<p class="lead">在工作台内按 <kbd>Ctrl + Shift + M</kbd>，或点窗口顶部“标记问题”。这一步只记录时间和事件，方便继续工作。</p>
+<ol><li><h2>保留前后现场</h2><p>约两分钟后，到“模型设置 → 查看诊断”。找到标记，点“只看附近”，再点“刷新”。提前导出时只包含当时已有的数据。</p></li>
+<li><h2>对照两次内存记录</h2><p>可看网页界面、引擎、服务、窗口及其他子进程。专用工作集显示当前驻留量，私有提交量要单独看。内存紧张时只减少新派发的后台任务。</p></li>
+<li><h2>先完整预览，再导出片段</h2><p>可用随包的诊断解读页读取 JSON，检查摘要后再决定是否分享。仅供内部排查，遵守公司数据要求。</p></li></ol>
+<div class="linkrow"><a class="cta" href="diagnostics.html">打开本机诊断解读</a></div>
+<details><summary>记录保留多久</summary><p>滚动保留最近 2,400 条技术事件、1,440 次采样和 64 个标记。空闲时约 45 秒采一次，工作时约 15 秒，标记后两分钟内约每 5 秒一次。可在设置里关闭采样，历史记录仍能查看。</p></details>
+</section><figure class="visual"><button class="shot" data-key="diagnostics" aria-label="放大诊断片段截图" ><img alt="诊断片段" src="screens/diagnostics.png"></button><figcaption>图中为模拟采样，实际以本机诊断为准</figcaption></figure></div></article>
+<article id="upgrade" data-name="跟随上游" hidden><div class="story"><section class="copy">
+<div class="label">长期迭代　/　模块边界</div><h1>自己改业务，上游更新单独验证</h1>
+<p class="lead">你使用的是一个独立窗口。聊天、运行引擎来自 DeepSeek Harness。桌面助手、委派流程、讨论、授权和进度由这套工作台维护。</p>
+<ol><li><h2>新增自己的功能</h2><p>调整任务表、讨论角色、项目规则或报告格式，通常从 <code>web</code> 和 <code>core</code> 开始。工作台能通过接口换成模拟引擎做单独测试。</p></li>
+<li><h2>评估新的 DeepSeek 版本</h2><p>先在独立目录准备三个同版本的依赖。检测扩展接口、草稿和工具，再用合成长会话验证恢复、追问和实际窗口。上游改动较大时需继续适配。</p></li>
+<li><h2>升级时保留个人记录</h2><p>日常使用只更换验证过的新 EXE。先退出托盘并备份完整个人目录。开发者可在“BUILD.md”找到命令和检查入口。</p></li></ol>
+<div class="note">正式包内置 DeepSeek Harness 0.3.0-rc.4。两个新候选版只在隔离样本里演练。程序不会自行下载、替换底座。</div>
+</section><aside class="visual"><div class="arch" role="img" aria-label="独立 Windows 窗口中，左边是 DeepSeek 原版聊天，右边是自有面板，接入层连接原版引擎和工作台任务服务。"><div class="layers">
+<div class="layer span"><b>Windows 独立窗口</b>WebView2 · 双栏显示</div>
+<div class="layer"><b>DeepSeek 聊天</b>原版会话 · 工具</div><div class="layer ours"><b>Super Agent 面板</b>委派 · 讨论 · 进度</div></div>
+<div class="connector">↓　　界面交接与调用　　↓</div>
+<div class="layer bind"><b>DeepSeek 升级时先检查这里</b>adapters/deepseek</div>
+<div class="connector">↕　　统一的引擎接口　　↕</div>
+<div class="layers"><div class="layer"><b>DeepSeek 引擎</b>对话与原版记录</div>
+<div class="layer ours"><b>任务服务</b>调度 · 授权 · 本机库</div><div class="layer ours span"><b>桌面助手 · 单独适配</b>adapters/miniskydive　·　按需启动</div></div>
+</div><p class="legend">蓝色是接入代码，<strong>绿色是自有功能</strong>。</p></aside></div></article>
+</main><footer><span>xSuperAgent · Windows x64　·　图片来自本地合成样例　·　指南不连接模型</span><a href="USAGE.md">查看详细文字版</a></footer>
+<dialog id="zoom" aria-label="放大图片"><div class="top"><span></span><button type="button">关闭　Esc</button></div><img alt=""></dialog>
+<script>
+const qs=s=>document.querySelector(s),nodes=s=>Array.from(document.querySelectorAll(s))
+const pages=nodes('article'),nav=qs('nav'),modal=qs('#zoom')
+function label(a){return a.dataset.name}
+function link(p,c,t){
+ const a=document.createElement('a')
+ a.href='#'+p.id;a.textContent=t;a.className=c;return a
+}
+for(const [i,page] of pages.entries()){
+ const a=link(page,'',label(page)),n=document.createElement('span')
+ n.textContent=String(i+1).padStart(2,'0');a.prepend(n);nav.append(a)
+ const bar=document.createElement('div');bar.className='next'
+ const span=document.createElement('span')
+ span.textContent=(i+1)+' / '+pages.length+'　'+(i===0?'练习材料均为模拟数据':'Super Agent 个人工作台')
+ const next=pages[(i+1)%pages.length]
+ bar.append(span,link(next,'cta',i===pages.length-1?'回到开始':label(next)));page.append(bar)
+}
+for(const b of nodes('.switch button'))b.onclick=()=>{
+ const f=b.closest('figure')
+ for(const tab of f.querySelectorAll('.switch button'))tab.setAttribute('aria-pressed',tab===b?'true':'false')
+ for(const x of f.querySelectorAll('.shot'))x.hidden=x.dataset.key!==b.dataset.show
+}
+for(const b of nodes('.shot'))b.onclick=()=>{
+ const img=b.querySelector('img'),target=modal.querySelector('img');target.src=img.src;target.alt=img.alt
+ modal.querySelector('span').textContent=img.alt;modal.showModal()
+}
+modal.querySelector('button').onclick=()=>modal.close()
+function select(){
+ const p=pages.find(p=>p.id===location.hash.slice(1))||pages[0]
+ for(const el of pages)el.hidden=el!==p
+ for(const a of nav.querySelectorAll('a')){
+  if(a.hash==='#'+p.id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}
+  else a.removeAttribute('aria-current')
+ }
+ document.title=label(p)+' · Super Agent 0.7.0'
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',select);select()
+</script></body></html>
