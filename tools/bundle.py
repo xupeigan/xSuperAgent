@@ -101,6 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', type=Path, help='Verified stage produced by build.py')
     parser.add_argument('output', type=Path, help='New directory outside the working tree')
+    parser.add_argument('--local', action='store_true', help='Use source filenames instead of links to an unpublished tag')
     parser.add_argument('--sources', type=Path, help='Prepared archives listed in source-archives.json')
     args = parser.parse_args()
     stage, out = args.stage.resolve(), args.output.resolve()
@@ -126,7 +127,15 @@ def main():
         view = 'tree' if (ROOT / path).is_dir() else 'blob'
         return f']({source}{view}/v{VERSION}/{path})'.encode('utf8')
 
-    assets[arch] = re.sub(rb'\]\(\.\./([A-Za-z0-9_./-]+)\)', source_link, assets[arch])
+    if args.local:
+        # An offline preview has no matching public tag yet.
+        def preview_link(match):
+            path = match[2].decode('utf8')
+            assert (ROOT / path).resolve().is_relative_to(ROOT) and (ROOT / path).exists()
+            return match[0] if path in assets else b'`' + match[1] + b'`'
+        assets[arch] = re.sub(rb'\[([^\]]+)\]\(\.\./([A-Za-z0-9_./-]+)\)', preview_link, assets[arch])
+    else:
+        assets[arch] = re.sub(rb'\]\(\.\./([A-Za-z0-9_./-]+)\)', source_link, assets[arch])
     for name in ('SuperAgent.exe', 'release.json', 'components.txt'):
         assets[name] = (stage / name).read_bytes()
     assert all(key in assets for key in ('docs/index.html', 'docs/USAGE.md', 'docs/diagnostics.html',

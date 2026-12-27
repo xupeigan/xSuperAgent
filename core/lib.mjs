@@ -4,7 +4,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomBytes,createHash} from 'node:crypto'
 import {existsSync,writeFileSync,mkdirSync,renameSync,readFileSync} from 'node:fs'
 
-export const version='0.7.0'
+export const version='0.8.0'
 export const root=dirname(dirname(fileURLToPath(import.meta.url)))
 const candidate=dirname(root)
 export const modulesRoot=existsSync(join(root,'node_modules','marked'))?root:(

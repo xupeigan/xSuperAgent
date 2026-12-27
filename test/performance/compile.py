@@ -62,7 +62,7 @@ probe=probe.replace(needle,r'''   if(File.ReadAllText(Path.Combine(qa,"scenario.
 '''+needle).replace('Task.Delay(267000)','Task.Delay(55000)')
 (out/'Checks.cs').write_text(probe,encoding='utf8')
 csc=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-cmd=[str(csc),'/nologo','/optimize+','/platform:x64','/debug-','/codepage:65001','/utf8output','/target:winexe','/out:'+str(out/'Workspace.exe'),'/r:System.dll','/r:System.Core.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/win32manifest:'+str(mods/'desktop.manifest'),'/win32icon:'+str(out/'app.ico'),'/r:System.Web.Extensions.dll','/r:Microsoft.Web.WebView2.Core.dll','/r:Microsoft.Web.WebView2.WinForms.dll',str(version),str(mods/'Window.cs'),str(out/'Checks.cs'),str(mods/'Handoff.cs'),str(mods/'Memory.cs'),str(mods/'DesktopDock.cs')]+args
+cmd=[str(csc),'/nologo','/optimize+','/platform:x64','/debug-','/codepage:65001','/utf8output','/target:winexe','/out:'+str(out/'Workspace.exe'),'/r:System.dll','/r:System.Core.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/win32manifest:'+str(mods/'desktop.manifest'),'/win32icon:'+str(out/'app.ico'),'/r:System.Web.Extensions.dll','/r:Microsoft.Web.WebView2.Core.dll','/r:Microsoft.Web.WebView2.WinForms.dll',str(version),str(mods/'Window.cs'),str(out/'Checks.cs'),str(mods/'Handoff.cs'),str(mods/'Memory.cs'),str(mods/'DesktopDock.cs'),str(mods/'DesktopHost.cs'),str(mods/'Integration.cs')]+args
 subprocess.run(cmd,cwd=out,creationflags=subprocess.CREATE_NO_WINDOW,check=True)
 (bench/'mix-bench.txt').write_text(str(out/'Workspace.exe'),encoding='utf8')
 print('Test entry',out.name)

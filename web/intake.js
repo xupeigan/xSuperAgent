@@ -35,15 +35,14 @@ views.home=()=>{
  content(`<div class="page narrow">
  <div id="incoming">${incomingHtml()}</div>
  <div class="stack">
- <div class="hero"><div><h1>${discuss?'邀请 AI 一起讨论':'想交给我什么工作？'}</h1><p>${discuss?'预览时可选双人复核或 2 至 6 席讨论。':'一次交代，逐项跟进，汇总到这里。'}</p></div>${art}</div>
+ <div class="hero"><div><h1>${discuss?'邀请 AI 一起讨论':'想交给我什么工作？'}</h1><p>${discuss?'预览时可选双人复核或 2 至 6 席讨论。':'直接写目标即可。需要时可添加材料、拆分任务或指定项目。'}</p></div>${art}</div>
  <div class="col">
  <div class="between"><div class="switch">${btn('mode:work','委派任务','layers',!discuss?'chosen':'')}${btn('mode:discuss','多 AI 讨论','speech',discuss?'chosen':'')}</div>${btn('template','用模板','mark','small muted')}</div>
  <div class="editor">
- ${area('goal',d.goal,discuss?'例如，找出这两份需求中相互矛盾的条款，附上依据。':'描述完成标准，例如“逐项找出原因，给出证据和修复建议”。',3,'maxlength="12000" aria-label="工作目标"')}
+ ${area('goal',d.goal,discuss?'例如，找出这两份需求中相互矛盾的条款，附上依据。':'例如，检查本次改动的影响，列出证据和验证建议。',3,'maxlength="12000" aria-label="工作目标"')}
  ${d.parsed?`<div class="row soft smalltext mb"><span class="blue">${icon('grid')}</span><div class="fill truncate">${esc(d.file?.name||d.source||'已粘贴清单')} · ${n} 行</div>${ib('removeFile','移除清单','close')}</div>`:''}
- <div class="tail"><div class="row tight">${btn('import','导入','clip','small muted','title="Excel 或 CSV"')}${btn('paste','粘贴','list','small muted')}${!discuss&&!d.parsed?btn('plan','拆分','split','small muted','title="让模型规划独立子项"'):''}</div>${btn('prepare','预览','forward','primary')}</div>
+ <div class="tail"><div class="row tight">${btn('import','导入清单','clip','small muted','title="可选，支持 Excel、CSV、TSV 和纯文本清单"')}${btn('paste','粘贴','list','small muted')}${!discuss&&!d.parsed?btn('plan','拆分','split','small muted','title="让模型规划独立子项"'):''}</div>${btn('prepare','预览','forward','primary')}</div>
  </div>
- ${b.desktop?'<div class="row d-home">'+btn('desktop','桌面助手','display','small muted')+'<span id="deskDot" class="hint" hidden></span><span class="hint">听写 · 看图 · 填写</span></div>':''}
  <div id="draftBar">${draftBar(d)}</div>
  <input id="fileInput" type="file" accept=".xlsx,.csv,.tsv,.txt,.md">
  ${b.models.length?`<div class="row smalltext"><span class="muted">${discuss?'分析模型':'模型'}</span><div class="fill">${combo('homeModel',models(),d.model,'aria-label="主模型"')}</div>${ib('settings','配置模型','tune')}</div>`:''}
@@ -62,7 +61,9 @@ on.listPrev=async()=>{UI.homeSkip=Math.max(0,UI.homeSkip-50);await latest()}
 on.mode=mode=>{updateGoal();const d=UI.draft;if(d.mode!==mode){d.policy={};d.auditOn=false;d.autoBrief=false}d.mode=mode;render(true)}
 on.demo=async()=>{
  if(!await confirmAction('离线演示','将运行 6 个固定样例，用于体验暂停、恢复和查看进度。不会调用模型、读取项目或验证真实缺陷。','运行示例'))return
- const id=await call('create',{mode:'demo',once:crypto.randomUUID()});await on.batch(id)
+ const parentSid=UI.surface==='intake'?UI.draft?.parentSid:''
+ const id=await call('create',{mode:'demo',once:crypto.randomUUID(),parentSid});await on.batch(id)
+ if(!UI.mounted)await afterAccepted(UI.draft,id)
 }
 on.incoming=async id=>{
  const i=UI.boot.inbox.find(t=>t.id===id)
@@ -74,7 +75,7 @@ on.incoming=async id=>{
   await on.command();return
  }
  if((UI.draft?.goal||UI.draft?.parsed)&&!await confirmAction('打开委派预览','将替换输入区尚未提交的内容。','打开'))return
- UI.draft=freshDraft({requestId:id,goal:i.goal||'按清单逐项处理',source:'会话委派'})
+ UI.draft=freshDraft({requestId:id,goal:i.goal||'根据目标和所给材料完成工作',source:'会话委派'})
  if(i.lines)UI.draft.parsed=await call('parse',{text:i.lines,mode:'lines'})
  nav('home')
  await on.prepare()

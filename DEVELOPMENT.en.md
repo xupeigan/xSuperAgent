@@ -22,7 +22,7 @@ Run the following in PowerShell 7. Adjust the sample paths to a writable locatio
 ```powershell
 git clone https://github.com/xupeigan/xSuperAgent.git
 Set-Location xSuperAgent
-$buildDir = 'D:\xsa\build-070'
+$buildDir = 'D:\xsa\build-080'
 $cacheDir = 'D:\xsa\cache'
 python -I -B tools/prepare.py --home $buildDir --cache $cacheDir
 if ($LASTEXITCODE) { throw 'Dependency preparation failed' }
@@ -31,20 +31,20 @@ if ($LASTEXITCODE) { throw 'Dependency preparation failed' }
 if ($LASTEXITCODE) { throw 'Smoke tests failed' }
 python -I -B build.py
 if ($LASTEXITCODE) { throw 'Build failed' }
-$stage = (Get-Content -LiteralPath (Join-Path $buildDir 'stage-0.7.0.txt') -Raw -Encoding utf8).Trim()
+$stage = (Get-Content -LiteralPath (Join-Path $buildDir 'stage-0.8.0.txt') -Raw -Encoding utf8).Trim()
 python -I -B test/release.py $stage
 if ($LASTEXITCODE) { throw 'Verification failed' }
 Get-Item -LiteralPath (Join-Path $stage 'SuperAgent.exe')
 ```
 
-For the exact public preview, check out the `v0.7.0` tag after cloning and before running the preparation step. The 0.7.0 build uses 28 locked inputs, including Node.js 24.22.3, pnpm 10.33.2, WebView2 SDK 1.0.4443.33, Playwright Core, CPython 3.12.16, 19 wheels and the MiniSkydive Windows archive. The desktop resource index covers 1,545 entries and two compressed packs. The preparation tool can use the verified CPython compressor when the local zlib differs. Use `--pinned-compressor` to exercise that path explicitly.
+To build this exact release, clone the `v0.8.0` tag before preparing dependencies. This release uses 28 locked inputs, including Node.js 24.22.3, pnpm 10.33.2, WebView2 SDK 1.0.4443.33, Playwright Core, CPython 3.12.16, 19 wheels and the MiniSkydive Windows archive. The desktop resource index covers 1,545 entries and two compressed packs. The preparation tool can use the verified CPython compressor when the local zlib differs. Use `--pinned-compressor` to exercise that path explicitly.
 
 ### Offline preparation
 
 After a successful online run, copy the complete cache, including the pnpm store. Use a fresh build directory. The following command refuses to fetch missing inputs.
 
 ```powershell
-python -I -B tools/prepare.py --home 'D:\xsa\offline-070' --cache $cacheDir --offline
+python -I -B tools/prepare.py --home 'D:\xsa\offline-080' --cache $cacheDir --offline
 ```
 
 A failed download can leave completed inputs in the cache. Retry with a new build directory. If a digest differs, inspect the upstream file and pinned version or use a separately verified cache. Keep the expected digests intact.
@@ -54,7 +54,7 @@ A failed download can leave completed inputs in the cache. Retry with a new buil
 Activate the build environment first. The full suite uses a loopback model, synthetic fixtures, a temporary Git project, Chrome, WebView2 and the packaged executable. Some tests need an interactive Windows desktop. Outputs stay under `$env:WB_DEV_HOME`.
 
 ```powershell
-# Eight quick local checks
+# Ten quick local checks
 & $env:WB_NODE tools/smoke.mjs
 
 # Base suite after compiling the native components
@@ -78,19 +78,22 @@ Do not commit recordings, profiles or logs. The payment exercise in `examples/�
 
 [简体中文](docs/architecture.md)　|　**English**
 
-DeepSeek Harness provides the original chat, history and extensions. xSuperAgent owns the task panel, review workflow, progress files, diagnostics and desktop confirmations. The Windows app retains the **Super Agent** name and the earlier personal data directory.
+DeepSeek Harness provides the original chat, history and extensions. xSuperAgent contributes a supervisor chat, an expandable evidence tree, approval dialogs, progress files, diagnostics and the floating desktop assistant. Windows retains the previous profile directory. The supervisor preset uses the upstream read and search tools plus a local, read-only Office reader. A batch receives only the project grants confirmed for it.
 
 ```mermaid
 flowchart LR
     subgraph Windows["Windows · WebView2"]
         Chat["Original chat"]
-        Panel["Super Agent panel"]
+        Panel["Authorization and settings"]
         Dock["Optional toolbar"]
     end
     Chat <--> DSH["adapters/deepseek"]
     DSH <--> Engine["DeepSeek Harness"]
     DSH <--> Workspace["core/workspace.mjs"]
     Panel <--> Workspace
+    Workspace <--> Tree["Session links"]
+    DSH --> Materials["Workspace documents"]
+    Runner --> Materials
     Workspace <--> Runner["Scheduling, reviews, permissions and recovery"]
     Runner <--> Store["SQLite and Markdown progress"]
     Engine <--> Relay["Local model routing"]
@@ -118,7 +121,7 @@ flowchart LR
 ### Contracts to preserve
 
 - **Routing.** Chat, batches and discussion share the configured routing rules. Explicitly authorized quota fallback is limited to one switch before the first output. Images never follow this route.
-- **Desktop control.** Chat tools can prepare a draft or query their session. The toolbar and panel share one desktop task. Each round allows up to five individually confirmed steps. Corrections, timeouts, locking, takeover and scene changes invalidate prior approvals. Verify effects in the target application.
+- **Desktop control.** Chat tools can prepare a draft or query their session. A separate capability grants the floating bar access to the current desktop task. Each round allows up to five individually confirmed steps. Corrections, timeouts, locking, takeover and scene changes invalidate prior approvals. Verify effects in the target application.
 - **Concurrent work.** Under pressure, reduce new background starts while allowing running calls to finish. Long conversations can skip off-screen layout and collapse persisted older ranges after a period of inactivity at the latest message. Keep the range while users type, select text or read earlier messages and while a reply is in progress.
 - **Storage.** Personal data lives in `%LOCALAPPDATA%\PersonalHarness`. The program cache lives in `%LOCALAPPDATA%\SuperAgentRuntime`. Use temporary profiles for upgrade trials. Back up the entire personal directory before a real update. Automatic backups only cover part of it.
 
@@ -135,7 +138,7 @@ flowchart LR
 In a full Git checkout, check `git status` and verify the staged executable. Tracked guides, examples and licenses enter the distribution. Obtain the exact [source archives](tools/source-archives.json) from the listed upstream URLs and place them in a separate directory using the listed filenames. The bundler checks sizes and SHA-256 digests.
 
 ```powershell
-python -I -B tools/bundle.py $stage D:\xsa\release-070 --sources D:\xsa\third-party
+python -I -B tools/bundle.py $stage D:\xsa\release-080 --sources D:\xsa\third-party
 ```
 
 For a local trial you can omit `--sources`. For redistribution review the [third-party notices and source obligations](THIRD_PARTY_NOTICES.md). Never package private configurations, credentials, customer data or test profiles. Use a new tag for subsequent releases. `release.json` records the hash of a particular build. Compiler, timestamp and archive metadata can change between independent builds.

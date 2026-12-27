@@ -5,12 +5,12 @@ function policyHtml(p={},grant=false){
  function fieldFor(id,v){return field('允许的任务序号',id,v||'','例如 5,9 或 全部','maxlength="1800"')}
  return `<div class="box col" id="policy"><div class="between"><h3 class="row">${icon('shield',18)}本批操作权限</h3><span class="pill" id="pLabel">仅使用给定材料</span></div>
  <div class="hint">授权只对面板中的任务生效。原版会话仍使用它自己的权限设置。</div>
- <div><span class="legend">项目目录</span><div class="row"><input id="projectRoot" aria-label="项目目录" value="${esc(root)}" placeholder="留空则不访问本机项目">${native?btn('folder','选择','folder','outline'):''}</div></div>
+ <div><span class="legend">项目或资料目录</span><div class="row"><input id="projectRoot" aria-label="项目目录" value="${esc(root)}" placeholder="留空则只用本次提供的材料">${native?btn('folder','选择','folder','outline'):''}</div></div>
  <div id="pOpts" class="col"${root?'':' hidden'}>
  ${field('允许读取的相对路径','reads',p.reads?.join('; ')||'.','使用分号分隔')}
  <p class="hint">点号代表整个项目。指定文件或子目录请填相对路径，例如 src; docs/需求.md。选定内容可能传给本批模型。</p>
- ${checkbox('requireRead','每项交付前必须实际读取项目文件，记录文件与行号',!!p.requireRead)}
- <p class="hint">需要代码依据时勾选。仅搜索文件名或收到模型答复时，该项会等你核实。读取记录不保证结论正确。</p>
+ ${checkbox('requireRead','每项交付前必须实际读取项目文件，记录文件和读取位置',!!p.requireRead)}
+ <p class="hint">需要文件依据时勾选。支持 UTF-8 文本、代码和只读的 XLSX、DOCX、PPTX。仅搜索文件名或收到模型答复时，该项会等你核实。读取记录不保证结论正确。</p>
  <hr>${checkbox('canWrite','允许修改或新建指定文本文件',!!p.write)}
  <div id="writeBox" class="col"${p.write?'':' hidden'}>${field('允许写入的相对路径','writes',p.writes?.join('; ')||'','例如 src/order; tests/order')}${targets('write')}
  <p class="hint">修改已有文件前先保留原文备份，写入时核对文件版本。不会授予删除、提交或推送权限。</p></div>
@@ -212,10 +212,11 @@ on.submitBatch=async(_,button)=>{
  }
  busy(button,true,'启动中…')
  try{
-  const id=await call('create',{rows,...delivery,mode:d.mode,model:d.model,reviewer:d.reviewer,rounds:d.rounds,room:d.mode==='discuss'?d.room:null,policy,requestId:d.requestId,planId:d.planId,planStamp:d.planStamp,goal:d.goal,title:d.title,once:d.once,confirmed:true})
+  const id=await call('create',{parentSid:d.parentSid,rows,...delivery,mode:d.mode,model:d.model,reviewer:d.reviewer,rounds:d.rounds,room:d.mode==='discuss'?d.room:null,policy,requestId:d.requestId,planId:d.planId,planStamp:d.planStamp,goal:d.goal,title:d.title,once:d.once,confirmed:true})
   UI.draft=freshDraft({model:d.model})
   if(d.planId)UI.boot.drafts=(UI.boot.drafts||[]).filter(t=>t.id!==d.planId)
   await on.batch(id)
+  await afterAccepted(d,id)
  }finally{busy(button,false)}
 }
 on.grant=async()=>{

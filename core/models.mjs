@@ -53,7 +53,7 @@ function modelResponse(res,status,message){
  res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify({type:'error',error:{type:'internal_model_error',message}}))
 }
 function exampleChat(body,res){
- const response='这是离线演示，当前没有连接公司模型。点击窗口上方的「Super Agent」，可运行本机示例或在「模型设置」中接入你的 GLM、DeepSeek 等内网模型。'
+ const response='这是离线演示，当前没有连接公司模型。点击左侧 Super Agent 旁的 ＋，选择「委派工作」可试用离线样例。到「更多 → 设置 → 模型」接入 GLM、DeepSeek 等内网模型。'
  const chunk=(delta,finish_reason=null)=>'data: '+JSON.stringify({id:'chatcmpl-'+uuid(),model:body.model,object:'chat.completion.chunk',created:Math.floor(Date.now()/1000),choices:[{index:0,delta,finish_reason}]})+'\n\n'
  if(body.stream===false){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({choices:[{message:{role:'assistant',content:response},finish_reason:'stop'}]}));return}
  res.writeHead(200,{'Content-Type':'text/event-stream'});res.end(chunk({role:'assistant',content:''})+chunk({content:response})+chunk({},'stop')+'data: [DONE]\n\n')

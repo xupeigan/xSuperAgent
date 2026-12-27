@@ -66,7 +66,7 @@ on.compareBatch=async(_,button)=>{
    <p class="hint">本机读取 ${files} 份文件。${skipped?'跳过未完成的 '+skipped+' 项。':''}同一文件只比对一次，按完整文件判断。本批自己的改动也会显示有变，版本一致不代表结论正确。</p>
    <div class="preview divided" style="max-height:39vh">${list}</div>
    ${rows.some(x=>x.status==='limited')?notice('一次最多读取 600 份文件或 120 MiB。请分组选中并核对。','amber'):''}
-   ${attention.length?'<p class="hint">只更换勾选范围，不运行任何任务。可前往单项看行号，或统一调整要求。</p>':''}`,
+   ${attention.length?'<p class="hint">只更换勾选范围，不运行任何任务。可前往单项核对读取位置，或统一调整要求。</p>':''}`,
     {ok:attention.length?'选中需核对的 '+attention.length+' 项':'关闭',cancel:attention.length?'保留原选择':''})
   if(pick&&attention.length&&UI.seed===seed){
    const current=await call('detail',{id:b.id})

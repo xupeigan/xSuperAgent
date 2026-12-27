@@ -4,38 +4,43 @@
 
 [简体中文](README.md#xsuperagent)　|　**English**
 
-**Hand off a task list to AI and keep working in your other chats.**
+**Describe a goal. Review evidence and delegate from the same conversation.**
 
-[**Windows x64 ZIP**](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/xSuperAgent-0.7.0-windows-x64.zip) · [Release notes](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.7.0) · [SHA-256](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/SHA256SUMS.txt) · [User guide](docs/USAGE.en.md) · [Build guide](DEVELOPMENT.en.md)
+[User guide](docs/USAGE.en.md) · [Build guide](DEVELOPMENT.en.md) · [Download for Windows x64 (portable)](https://github.com/xupeigan/xSuperAgent/releases/download/v0.8.0/xSuperAgent-0.8.0-windows-x64.zip) · [Release notes and checksums](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.8.0)
 
 </div>
 
-xSuperAgent is a personal AI workspace for Windows. The original DeepSeek Harness chat stays on the left. On the right, the Super Agent panel lets you break down a goal, run tasks in batches and review the results. Describe a goal, paste a list or import an Excel or CSV file.
+xSuperAgent is a personal AI assistant for Windows. It adds a supervisor, expandable execution records and an on-demand desktop assistant to the original DeepSeek Harness chat. Ask a question, review the evidence and decide what to delegate. Continue other conversations while tasks run.
 
-For example, import **24 bug reports** and ask AI to collect the reproduction steps and evidence for each one. Send only #5 and #9 to a second model for review. When new evidence arrives, add it by task number. You can keep chatting while the batch runs. Progress is saved locally.
+**0.8.0** moves delegation to the left sidebar. After upgrading, click **＋** next to **Super Agent** to start a parent conversation.
 
-| [1. Set permissions](docs/screens/batch.png) | [2. Compare views](docs/screens/discussion.png) | [3. Trace findings](docs/screens/summary.png) |
-|:---:|:---:|:---:|
-| <a href="docs/screens/batch.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/batch.png" alt="Preview 24 sample issues before starting the batch" width="270"></a> | <a href="docs/screens/discussion.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/discussion.png" alt="Choose the analyst, evidence reviewer and verifier for two rounds" width="241"></a> | <a href="docs/screens/summary.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/summary.png" alt="Follow the summary back to tasks #5 and #9" width="270"></a> |
+![Parent chat, progress and a reference in an unsent draft](docs/screens/batch.png)
 
-Open a heading or screenshot for the original image. These examples use synthetic data and illustrative model responses.
+## Start with a goal
 
-## Try it without an API key
+Click **＋** beside Super Agent in the left sidebar. Use the regular chat composer.
 
-1. Download the [portable Windows ZIP](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/xSuperAgent-0.7.0-windows-x64.zip), verify its [SHA-256 checksum](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/SHA256SUMS.txt), extract the entire folder and open `SuperAgent.exe`. The first launch prepares the local runtime.
-2. Read the welcome screen, then press `Ctrl + Shift + J` to open the panel. Choose **离线演示** (Offline demo). Try pausing, resuming and viewing progress. The demo uses fixed responses.
-3. Drop [examples/sample.xlsx](examples/sample.xlsx) onto the panel and preview the first sheet. It contains 24 sample bugs. Search for `支付` (payment) and click **仅选匹配项** (Select matches only). Five tasks should be selected. Previewing and saving a draft work offline.
-4. For live tasks, open **模型与设置** (Models and settings) and add an approved endpoint compatible with OpenAI Chat Completions or Anthropic Messages. Test the connection and tool calls. Model requests may incur charges.
+> Compare the release notes, requirements and test results. Cite evidence for the most important risks to this release. Let’s discuss them first.
 
-> **Windows 10/11 x64** · .NET Framework 4.8 · Microsoft Edge WebView2 Runtime · Windows PowerShell. Node.js and Python are bundled. The desktop interface is primarily in Chinese. This public preview is unsigned. Follow your device policy and review [how data is handled](docs/USAGE.en.md#data-and-updates) before importing work material.
+Use `@` to reference workspace files. The supervisor can locate and search files, read code and logs, and extract text from local XLSX, DOCX and PPTX files. Select part of a reply and choose **多 AI 讨论** to ask other roles to review it.
 
-## Set permissions per batch and follow up by number
+> Review the top two risks separately. Check the code for the first, and verify the documentation for the second. Leave the project unchanged. Summarize missing evidence.
 
-Try the following completion criteria. Before starting, review which paths the batch can read or change and which tasks may run tests. Local scripts run with your user privileges. Allow tests only for trusted projects.
+Check the goal, paths and authorized actions before starting. Clicking a name opens its chat. Only the arrow toggles the children. Child records are read-only. **带 #9 回主会话** adds a reference to your draft and leaves sending to you.
 
-> For each issue, list reproduction steps, evidence and missing information. Group the results by issue type and keep the original IDs. Analyze only. Leave the code unchanged.
+| Expand a conversation | Check the evidence |
+|:--:|:--:|
+| [![Expanded chat](docs/screens/columns.png)](docs/screens/columns.png) | [![Read-only child record](docs/screens/result.png)](docs/screens/result.png) |
 
-The batch adjustment field accepts Chinese commands. Try `优先处理 #5 和 #9` (prioritize tasks 5 and 9) or `暂停 #12` (pause task 12). Check the matched items before confirming.
+## First run
+
+1. Extract the ZIP and open `SuperAgent.exe` on Windows x64 with .NET Framework 4.8, WebView2 and Windows PowerShell. Verify the unsigned build against its SHA-256 and follow your organization’s device policy.
+2. Configure an approved OpenAI Chat Completions or Anthropic Messages provider under **更多 → 设置 → 模型**. Try the offline simulation under **设置 → 会话与性能 → 运行离线演示**.
+3. You can delegate a single goal. If each row should become a task, use **委派工作 → 导入清单** or paste a list. Try the [example workbook](examples/sample.xlsx).
+
+## Permissions and progress
+
+Review read and write paths separately. Allow named tests only in trusted projects. Scripts run with your Windows user privileges. You can preview changes such as prioritizing #5 and #9 or pausing #12 before they take effect.
 
 | Goal | How it works |
 |---|---|
@@ -48,21 +53,21 @@ The batch adjustment field accepts Chinese commands. Try `优先处理 #5 和 #9
 
 ## Desktop assistant
 
-<a href="docs/screens/dock.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/dock.png" alt="Floating toolbar with controls for dictation, preview and taking over" width="500"></a>
+Choose **桌面助手** or press `Ctrl + Alt + J` from another application. Type in the bar or click the microphone to speak. Click the orb to reposition it or drag it freely.
 
-Open **桌面助手** (Desktop assistant). Enter `在第二行输入测试通过` (type “test passed” in row 2), then open the local practice form. Click **改口** (Revise) and replace the instruction with `在第三行输入测试通过` (use row 3). Reopen the form, check the marker and choose **预览填写 → 确认这一步** (Preview entry → Confirm this step). Row 2 should stay empty and row 3 should contain `测试通过`. The exercise works offline.
+![Desktop assistant](docs/screens/dock.png)
 
-- SenseVoiceSmall transcribes speech locally. Recording starts on demand. With the floating toolbar enabled, use `Ctrl + Alt + Space` to dictate, `Ctrl + Alt + J` to review and `Ctrl + Alt + X` to take over.
-- To ask about an image, choose a vision model and confirm the region and destination. Desktop actions target one window and require confirmation for each click, scroll or entry. Some standard empty text fields support entry and read-back.
-- Support varies across browsers, Excel and custom controls. Avoid sensitive submissions and irreversible actions. Taking over cannot undo an action already sent.
+- While the bar is open, `Ctrl + Alt + Space` starts local dictation and `Ctrl + Alt + X` stops the current action. Try locating item 9, then switch to item 5.
+- Select a window, inspect the crop and review the destination before sharing an image. Approve each image and action separately. Only text goes back to a draft or discussion.
+- Local entry supports some standard empty input fields. Excel and browsers may need manual paste. Verify results. Avoid payments, deletion, submissions and passwords.
 
 ## Updates and development
 
 Exit the window and tray. Back up the old EXE and the entire `%LOCALAPPDATA%\PersonalHarness` directory before replacing the program. Copying the EXE alone leaves personal data behind. To roll back, restore the matching program and backup together.
 
-One long conversation test showed a blank chat pane. If this happens, save visible drafts, let important actions finish, restart and check saved replies and task status before retrying. See [known limitations](CHANGELOG.md#english-notes).
+One earlier long conversation test showed a blank chat pane. If this happens, save visible drafts, let important actions finish, restart and check saved replies and task status before retrying. See [known limitations](CHANGELOG.md#english-notes).
 
-- [User guide](docs/USAGE.en.md) · The illustrated guide in the ZIP is in Chinese at `docs/index.html`.
+- [User guide](docs/USAGE.en.md) · The illustrated guide in the ZIP supports Chinese and English at `docs/index.html`.
 - [Architecture and upgrades](DEVELOPMENT.en.md#architecture-and-upgrades) · [Build, test and package](DEVELOPMENT.en.md) · [Contributing](CONTRIBUTING.md#english)
 - [Report a security issue](SECURITY.md#reporting-a-vulnerability) · [Third-party notices and sources](THIRD_PARTY_NOTICES.md)
 

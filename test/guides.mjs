@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MJS))
 const profile=mkdtempSync(join(process.env.WB_DEV_HOME,'图文核对 '))
 const folder=resolve(process.argv[2])
+const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version
 const errors=[],remote=[]
 console.log(profile)
 const ctx=await chromium.launchPersistentContext(join(profile,'browser'),{headless:true,locale:'zh-CN',viewport:{width:1360,height:940},serviceWorkers:'block',executablePath:join(process.env.ProgramFiles,'Google','Chrome','Application','chrome.exe'),args:['--disable-background-networking','--no-first-run']})
@@ -54,6 +55,20 @@ try{
    }
   }
  }
+ await p.locator('nav a[href="#desktop"]').click()
+ await p.click('#language')
+ await p.waitForFunction(()=>document.documentElement.lang==='en')
+ assert.equal(await p.locator('article:visible').getAttribute('id'),'desktop')
+ assert.match(await p.locator('article:visible h1').innerText(),/bar/)
+ for(const id of ids){
+  await p.locator('nav a[href="#'+id+'"]').click()
+  await p.locator('#'+id).waitFor({state:'visible'})
+  await fit()
+  assert.equal(await p.locator('article:visible').count(),1)
+ }
+ await p.click('#language')
+ await p.waitForFunction(()=>document.documentElement.lang==='zh-CN')
+ assert.equal(await p.locator('article:visible').getAttribute('id'),'upgrade')
  await p.setViewportSize({width:1240,height:970})
  await open('diagnostics.html')
  await p.click('#sample')
@@ -87,9 +102,30 @@ try{
  assert.equal(await point({...doc,samples:Array(1441).fill(null)}),'')
  assert.equal(await p.locator('#display').isVisible(),false)
  assert.equal(await point({version:'0.6.0'}),'')
+ const current={...doc,version}
+ const report=await point(current)
+ assert.match(report,/完整样本 1 条，未计入 1 条/)
+ assert.doesNotMatch(report,/DO_NOT_LEAK|<img|4500|2026-12-26/)
+ assert.equal(await point({...current,version:'99.0.0'}),'')
+ await open('compare.html')
+ await p.click('#demo')
+ await p.locator('#summary').waitFor({state:'visible'})
+ await p.click('#clear')
+ const compare=async (i,record)=>{
+  const slot=p.locator('.slot').nth(i)
+  await slot.locator('input').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(record))})
+  await slot.locator('p').filter({hasText:'v'+record.version+' '}).waitFor()
+ }
+ await compare(0,{...body,version:'0.7.0'})
+ await compare(1,current)
+ assert.ok(await p.locator('#summary').isVisible())
+ const comparison=await p.inputValue('#out')
+ assert.ok(comparison.includes(version)&&comparison.includes('0.7.0'))
+ assert.doesNotMatch(comparison,/DO_NOT_LEAK|<img|4500|2026-12-26/)
+ await fit()
  await open('../examples/practice.html');await fit()
  assert.deepEqual(errors,[]);assert.deepEqual(remote,[])
- const r={chapters:ids.length,pictures:14,widths:[1360,768,380],offline:true,noRemoteRequests:true,oldLog:true,currentLog:true,markedClip:!!process.argv[3],redaction:true,rejectInvalid:true,downloadMatches:true}
+ const r={chapters:ids.length,pictures:14,widths:[1360,768,380],offline:true,noRemoteRequests:true,oldLog:true,currentLog:version,compare:true,markedClip:!!process.argv[3],redaction:true,rejectInvalid:true,downloadMatches:true}
  writeFileSync(join(profile,'guide-check.json'),JSON.stringify(r,null,2))
  console.log('PASS',JSON.stringify(r))
 }catch(e){console.log('Errors',errors);await snap('check');throw e}

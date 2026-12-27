@@ -88,7 +88,8 @@ async function refreshLater(){
  },175)
 }
 async function received(p){
- if(p.event==='desktop'||p.event==='connected'&&UI.view==='desktop'){await deskEvent(p);return}
+ integrationEvent(p)
+ if(p.event==='desktop'){await deskEvent(p);return}
  if(p.event==='delta'){
   if(UI.task?.id!==p.task||UI.view!=='task'||p.revision!==UI.task?.revision)return
   const next=((UI.streams.get(p.task)||'')+p.text).slice(-14000)
@@ -105,7 +106,7 @@ async function received(p){
  }
  if(p.event==='inbox'){
   await latest()
-  if(UI.view!=='home')toast('收到一份待确认的委派，请到面板首页查看。')
+  if(UI.view!=='home')toast('收到一份待确认的委派，请在左侧 Super Agent 下核对。')
  }
  if(p.event==='connected'||p.event==='inbox-read'||p.event==='change'&&(UI.view==='home'||UI.view==='attention'||p.batch===UI.current?.id))refreshLater()
  if(p.event==='marked')toast('问题已标记　'+precise(p.time)+'。刷新诊断可查看记录。')

@@ -2,7 +2,7 @@
 
 xSuperAgent is an independent Windows workbench. Its [Apache-2.0 license](LICENSE) covers original project contributions. Each dependency, model, data file and upstream UI retains its own terms. See [NOTICE](NOTICE). The application uses the **Super Agent** label. The DeepSeek name and interface identify the upstream software.
 
-The [Windows release](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.7.0) includes readable notices beside the portable executable. The companion `xSuperAgent-0.7.0-third-party-sources.zip` contains selected original source archives. [Source filenames, URLs, sizes and SHA-256 hashes](tools/source-archives.json) allow independent verification. The [application source](https://github.com/xupeigan/xSuperAgent/tree/v0.7.0) and its [build instructions](BUILD.md) are available at no charge.
+The [Windows release](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.8.0) includes readable notices beside the portable executable. The companion `xSuperAgent-0.8.0-third-party-sources.zip` contains selected original source archives. [Source filenames, URLs, sizes and SHA-256 hashes](tools/source-archives.json) allow independent verification. The [application source](https://github.com/xupeigan/xSuperAgent/tree/v0.8.0) and its [build instructions](BUILD.md) are available at no charge.
 
 ## Application and language runtimes
 

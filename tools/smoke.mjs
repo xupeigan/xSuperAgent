@@ -13,7 +13,7 @@ if (!existsSync(join(deps, 'node_modules', 'fflate', 'package.json'))) {
 }
 const lab = mkdtempSync(join(process.env.WB_DEV_HOME || tmpdir(), 'xsa-smoke-'))
 const env = { ...process.env, WB_DEV_HOME:lab, WB_SOURCE:root, WB_DEPS:deps }
-const cases = ['upstream', 'adapter', 'guardrails', 'checkpoints', 'rollup', 'fair', 'quota', 'health']
+const cases = ['upstream', 'adapter', 'session-tree', 'documents', 'guardrails', 'checkpoints', 'rollup', 'fair', 'quota', 'health']
 console.log('Temporary test data:', lab)
 for (const suite of cases) {
   const result = spawnSync(process.execPath,

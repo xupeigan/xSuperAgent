@@ -21,9 +21,9 @@ views.settings=()=>{
  const b=UI.boot
  header('模型与设置','leaveSettings')
  content(`<div class="page narrow stack">
- <section>
- <div class="between mb"><h2>内网模型</h2>${btn('addModel','添加模型','plus','primary small')}</div>
- <p class="hint mb">原版会话与任务面板共用这里的模型。使用你获准连接的服务地址。保存变更会重新加载原版窗口。</p>
+ <section data-parts="models">
+ <div class="between mb"><h2>模型</h2>${btn('addModel','添加模型','plus','primary small')}</div>
+ <p class="hint mb">普通会话与 Super Agent共用这里的模型。使用你获准连接的服务地址。保存变更会重新加载原版窗口。</p>
  ${b.models.length?'<div class="box divided" style="padding:2px 5px">'+b.models.map((m,i)=>`<button data-go="editModel:${m.id}" class="rowpick"><div class="round">${icon('link',19)}</div><div class="fill"><div class="truncate"><b>${esc(m.label)}</b></div><div class="hint truncate">${m.protocol==='openai'?'OpenAI':'Anthropic'}　·　${esc(m.model)}</div></div>${!i?pill('默认','blue'):''}${icon('next',14)}</button>`).join('')+'</div>':notice('首次接入请先添加模型。离线演示只使用固定样例。')}
  ${b.models.length?`<div class="box mt col">
  <div class="between"><b>额度用尽后自动切换</b>${pill(b.models.some(m=>m.fallback)?'已配置':'未启用',b.models.some(m=>m.fallback)?'blue':'')}</div>
@@ -31,7 +31,7 @@ views.settings=()=>{
  ${b.models.map(m=>`<div class="between"><span class="fill break smalltext">${esc(m.label)} → ${esc(b.models.find(x=>x.id===m.fallback)?.label||'不切换')}</span>${btn('fallback:'+m.id,'设置备用','','small outline')}</div>`).join('')}
  </div>`:''}
  </section><hr>
- <section class="col">
+ <section class="col" data-parts="performance">
  <div class="between"><h2>后台任务</h2><span id="capValue">${pill(capacityLabel(b.capacity),b.capacity.active?'blue':'')}</span></div>
  ${dropdown('同时执行的任务数','concurrency',Array.from({length:6},(_,i)=>[i+1,(i+1)+' 项'+(i===1?' · 建议起点':'')]),b.capacity.limit)}
  <p class="hint">多个批次轮流使用空位，同批内优先处理你指定的项。调整并发数不终止已有会话。内存紧张或遇到模型限流时暂缓新任务。</p>
@@ -39,28 +39,28 @@ views.settings=()=>{
  <p class="hint">整批任务完成或需要处理时合并提醒。通知不含项目名、标题和正文。系统设置可能会阻止显示。</p>
  <div class="row wrap">${btn('demo','运行离线演示','play','outline small')}${btn('help','使用说明','help','outline small')}</div>
  </section><hr>
- ${native?`<section class="col">
+ ${native?`<section class="col" data-parts="performance">
  <h2>长会话显示</h2>
  ${checkbox('trimView','优先渲染阅读位置附近的回复',b.historyPolicy.windowed)}
  ${checkbox('trimIdle','回到最新消息并空闲后收起早期记录',b.historyPolicy.trim)}
  <p class="hint">长记录回到底部并空闲约 1 分钟后，原版会话只显示近期消息。内存紧张时提前。向上滚动可重新查看，磁盘记录不变。阅读中段、正在回复或草稿非空时保留当前范围。完全空闲时会提示网页组件少保留缓存，重新操作即恢复。</p>
  </section><hr>`:''}
- <section class="col">
+ <section class="col" data-parts="super">
  <h2>模板</h2>
  <p class="hint">保留工作要求，下一次仍需单独确认授权。模板只存在当前用户的本机目录。</p>
  ${b.templates.map((t,i)=>`<div class="row between"><span class="truncate">${esc(t.title)}</span>${btn('forget:'+i,'移出模板','','small muted')}</div>`).join('')}
  <div>${btn('newTemplate','新建模板','plus','outline small')}</div>
  </section><hr>
- <section class="col">
+ <section class="col" data-parts="data diagnostics">
  <h2>数据与诊断</h2>
  <div class="soft smalltext break">${esc(b.data)}</div>
  <p class="hint">个人会话、任务、备份和报告可能含内部资料。更新请完全退出并先备份个人目录。不要将该目录随程序发给他人。</p>
  <div class="row wrap">${native?btn('openData','打开数据目录','folder','outline small'):btn('copyData','复制目录','copy','outline small')}</div>
  ${healthSettings()}
  </section><hr>
- <section class="col"><div class="between"><h2>运行环境</h2>${pill(b.starting?'加载中':b.ready?'运行正常':'服务未连接',b.ready?'done':'amber')}</div>
+ <section class="col" data-parts="diagnostics"><div class="between"><h2>运行环境</h2>${pill(b.starting?'加载中':b.ready?'运行正常':'服务未连接',b.ready?'done':'amber')}</div>
  <p class="muted smalltext">Super Agent ${esc(b.version)}　·　${esc(b.engineName)}</p>
- <p class="hint">面板权限与原版会话相互独立。请只打开受信项目。原版模型请求通过本应用配置的接口转发。原版的电脑控制默认关闭。</p>
+ <p class="hint">委派授权与普通会话相互独立。请只打开受信项目。原版模型请求通过本应用配置的接口转发。原版的电脑控制默认关闭。</p>
  <div class="row wrap">${btn('restart','重载原版服务','refresh','outline small')}${native?btn('licenses','开源许可','file','outline small')+btn('miniLicenses','桌面组件许可','file','outline small'):''}</div>
  </section></div>`)
  foot()
@@ -191,6 +191,8 @@ async function changeConfig(op,button,model){
   if(UI.draft&&!result.models.some(m=>m.id===UI.draft.model))UI.draft.model=result.models[0]?.id||''
   if(UI.draft&&!result.models.some(m=>m.id===UI.draft.reviewer))UI.draft.reviewer=result.models[1]?.id||result.models[0]?.id||''
   toast(result.ready?'模型配置已生效':'配置已保存，服务未能重新启动',!result.ready)
+  if(UI.view!=='model')return
+  if(UI.mounted||UI.section==='models'){nav('settings');return}
   if(op==='saveModel'&&UI.settingsBack==='home')await on.home()
   else if(op==='saveModel'&&UI.settingsBack==='preview')await on.leaveSettings()
   else await on.settings()

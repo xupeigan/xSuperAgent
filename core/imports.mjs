@@ -40,7 +40,7 @@ export function delimited(text,mode='auto'){
  check(!quote,'CSV 引号未闭合，请检查包含换行的单元格。')
  return rows
 }
-function parseXml(arr,handlers){
+export function parseXml(arr,handlers){
  const {SaxesParser}=requires('saxes')
  check(arr,'工作簿缺少必要的表格文件。')
  const parser=new SaxesParser()
@@ -110,14 +110,14 @@ export function parseFile(raw,name='tasks.txt',index=0){
 }
 export async function parseOffThread(raw,name,index=0){
  return new Promise((resolve,reject)=>{
-  const w=new Worker(new URL('./imports.mjs',import.meta.url),{workerData:{raw,name,index},resourceLimits:{maxOldGenerationSizeMb:192}})
+  const w=new Worker(new URL('./imports.mjs',import.meta.url),{workerData:{type:'table',raw,name,index},resourceLimits:{maxOldGenerationSizeMb:192}})
   const timer=setTimeout(()=>{w.terminate();reject(new UserError('读取时间过长，请缩小文件。'))},15000)
   w.on('message',v=>{clearTimeout(timer);if(v.error)reject(new UserError(v.error));else resolve(v.result)})
   w.on('error',()=>{clearTimeout(timer);reject(new UserError('解析失败，请确认清单格式。'))})
   w.on('exit',c=>{clearTimeout(timer);if(c)reject(new UserError('清单超过处理上限。'))})
  })
 }
-if(!isMainThread){
+if(!isMainThread&&workerData?.type==='table'){
  try{parentPort.postMessage({result:parseFile(workerData.raw,workerData.name,workerData.index)})}
  catch(e){parentPort.postMessage({error:e instanceof UserError?e.message:'无法解析清单。请检查文件格式、密码和工作表。'})}
 }

@@ -25,8 +25,8 @@ if 'WB_PRACTICE' not in os.environ and (lab/('stage-'+version+'.txt')).is_file()
     if stage.is_relative_to(lab/'builds'):
         os.environ['WB_PRACTICE']=str(stage/'Practice.exe')
         os.environ['WB_VOICE_INPUT']=str(stage/'VoiceInput.exe')
-base=['upstream','interfaces','ports','adapter','health','quota','guardrails','acceptance','crash','checkpoints','rollup','fair','large','pipeline','reconnect','mini-worker','mini-hub','mini-practice']
-ui=['dsh-ui','protocol-ui','room-ui','browser','native-web','desk','brief-ui','plan-ui','triage-ui','followups-ui','offline-ui','mini-ui']
+base=['upstream','interfaces','ports','session-tree','documents','adapter','health','quota','guardrails','acceptance','crash','checkpoints','rollup','fair','large','pipeline','reconnect','mini-worker','mini-hub','mini-practice']
+ui=['sky-ui','unified-ui','dsh-ui','protocol-ui','room-ui','browser','native-web','desk','brief-ui','plan-ui','triage-ui','followups-ui','offline-ui','mini-ui']
 names=base+(ui if args.web else [])
 if args.only:
     if not set(args.only)<=set(ui+base+['startup']):

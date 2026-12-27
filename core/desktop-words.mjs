@@ -12,7 +12,7 @@ export function localHint(goal){
  let row=0,text=''
  if(lines.length>5)return {row,text}
  for(const line of lines){
-  const part=line.match(/^(?:(?:请|帮我|请帮我)\s*)?(?:(?:改到|改成|改为|换到|填在|在|到|把内容改到)\s*)?(?:第\s*)?([0-9一二三四五六七八九十两]{1,3})\s*(?:行|个输入框)(?:的?输入框)?(?:里|中|内)?[，,、。\s]*(.*)$/u)
+  const part=line.match(/^(?:(?:请|帮我|请帮我)\s*)?(?:(?:改到|改成在?|改为在?|换到|填在|在|到|把内容改到)\s*)?(?:第\s*)?([0-9一二三四五六七八九十两]{1,3})\s*(?:行|个输入框)(?:的?输入框)?(?:里|中|内)?[，,、。\s]*(.*)$/u)
   if(!part)return {row:0,text:''}
   row=number(part[1])
   const tail=part[2].replace(/[。！!]+$/,'').trim()

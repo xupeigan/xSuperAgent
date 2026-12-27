@@ -159,6 +159,16 @@ def changed(before,after,x,y):
  # Reject a shifted control even when a large blank background hides a local difference.
  return delta(a.resize((140,90)),b.resize((140,90)))>2.5 or delta(a.crop(rect),b.crop(rect))>3.0
 
+def spot(scope,box,previous,point,fixture=0):
+ # Return a short-lived screen position, never an input event or desktop capture.
+ need(isinstance(point,dict) and all(type(point.get(k)) is int and 0<=point[k]<=1000 for k in ('x','y')),'ACTION')
+ x=round((previous.width-1)*point['x']/1000);y=round((previous.height-1)*point['y']/1000)
+ fresh=capture(scope,fixture).crop(box)
+ need(not changed(previous,fresh,x,y),'STALE')
+ h=scope[0];pt=w.POINT(x+box[0],y+box[1])
+ need(info(h,fixture)==scope and toscreen(h,c.byref(pt)))
+ return {'x':pt.x,'y':pt.y,'window':int(h)}
+
 def apply(scope,box,previous,act,fixture=0):
  op=act['kind']
  need(op in {'click','fill','scroll'},'ACTION')

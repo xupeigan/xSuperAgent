@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {listenLoopback} from './loopback.mjs'
 import {Store,states} from './store.mjs'
+import {SessionTree} from './sessions.mjs'
 import {Models} from './models.mjs'
 import {engineProfile,checkEngine} from './contract.mjs'
 import {findHistory} from './find.mjs'
@@ -15,7 +16,9 @@ import {permissions,presets,inspectSources} from './tools.mjs'
 
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}
 const staticFiles={'/':'web/index.html','/ui.css':'web/ui.css','/desktop.css':'web/desktop.css','/ui.js':'web/ui.js','/icons.js':'web/icons.js','/app.svg':'web/app.svg','/marked.js':'node_modules/marked/lib/marked.umd.js','/purify.js':'node_modules/dompurify/dist/purify.min.js'}
-for(const file of ['intake','plans','find','discussion','authorize','tasks','attention','followups','report','health','settings','desktop','start'])staticFiles['/'+file+'.js']='web/'+file+'.js'
+for(const file of ['intake','plans','find','discussion','authorize','tasks','attention','followups','report','health','settings','desktop','integration','start'])staticFiles['/'+file+'.js']='web/'+file+'.js'
+for(const file of ['sky.html','sky.css','sky.js'])staticFiles['/'+file]='web/'+file
+const skyOps=new Set(['state','buffer','clear','voice','windows','capture','locate','point','send','confirm','finish','stop','revise','probe'])
 const htmlCsp="default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
 const sendJson=(res,value,status=200)=>{
  if(res.destroyed||res.headersSent)return
@@ -30,13 +33,25 @@ export class Workspace{
   this.data=ensure(data);this.notify=notify;this.probe=probe
   this.key=uuid()+uuid();this.clients=new Set();this.starting=false;this.changing=false;this.countTimer=null
   this.store=new Store(data,(event,payload)=>this.broadcast(event,payload),engineLabel)
+  this.tree=new SessionTree(this.store)
   this.health=new Health(this.store)
   this.historyPolicy=this.store.get('history-policy',{windowed:true,trim:true})
   this.store.monitor=this.health.enabled
   this.log=(a,b)=>this.store.log(a,b)
   if(['prepare','cached','upgrade'].includes(process.env.PH_BOOT_KIND))this.log('bootstrap_'+process.env.PH_BOOT_KIND,{ms:Number(process.env.PH_BOOT_MS)})
   this.models=new Models(data,this.log)
-  this.desktop=desktop?.({store:this.store,models:this.models,event:(a,b)=>this.broadcast(a,b),notify:this.notify,counts:()=>this.counts()})
+  this.skyKey=''
+  this.desktop=desktop?.({store:this.store,models:this.models,event:(a,b)=>this.broadcast(a,b),notify:p=>{
+   // Separate, short-lived capability. Never expose the panel key or API to the floating window.
+   if(p.event==='desktop'){
+    if(!p.dock)this.skyKey=''
+    else if(!this.skyKey&&this.origin){
+     this.skyKey=uuid()+uuid()
+     this.notify({event:'sky',url:this.origin+'/sky.html#'+this.skyKey})
+    }
+   }
+   this.notify(p)
+  },counts:()=>this.counts()})
   this.host=checkEngine(engine({data,log:this.log,probe,onTool:(input,sid)=>this.fromChat(input,sid),onFallback:(token,from)=>this.models.switches.claim(token,from)}))
   this.runner=new Runner(this.store,this.host,this.models)
   this.host.on('activity',()=>{this.counts();this.checkPressure()})
@@ -52,7 +67,7 @@ export class Workspace{
    this.notify({event:'modelRoute',message})
   }
   this.host.on('ready',url=>{notify({event:'engineWeb',url});this.broadcast('status',{ready:true})})
-  this.host.on('exit',planned=>{if(!planned&&!this.closing){notify({event:'engineError',message:'原版服务已停止，可从面板重新启动。'});this.broadcast('status',{ready:false})}})
+  this.host.on('exit',planned=>{if(!planned&&!this.closing){notify({event:'engineError',message:'会话服务已停止，可从设置重新启动。'});this.broadcast('status',{ready:false})}})
   this.previews=new Map()
   this.reminders=!!this.store.get('desktop-reminders',false)
   this.pendingNotices=new Set()
@@ -165,6 +180,18 @@ export class Workspace{
    const rel=staticFiles[u.pathname],file=join(rel.startsWith('node_modules')?modulesRoot:root,rel)
    const body=readFileSync(file);res.writeHead(200,{'Content-Type':(mime[rel.slice(rel.lastIndexOf('.'))]||'text/plain')+'; charset=utf-8'});res.end(body);return
   }
+  if(u.pathname==='/sky'&&req.method==='POST'){
+   const authorized=()=>!this.closing&&this.desktop?.dock&&this.skyKey&&req.headers['x-sky']===this.skyKey
+   check(authorized(),'请重新唤起桌面助手。','AUTH',403)
+   const p=parse((await bytes(req,48000)).toString('utf8'),null)
+   check(authorized()&&skyOps.has(p?.cmd),'本次请求不可用。','AUTH',403)
+   const value=await this.action({...p,op:'desktop'})
+   if(p.cmd==='state'){
+    const {progress,ledger,...view}=value
+    sendJson(res,{ok:true,value:view})
+   }else sendJson(res,{ok:true,value})
+   return
+  }
   check(req.headers['x-panel']===this.key,'请从独立窗口打开面板。','AUTH',403)
   if(req.method==='GET'&&u.pathname==='/events'){
    res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','Connection':'keep-alive'})
@@ -189,6 +216,14 @@ export class Workspace{
  async action(p,signal=new AbortController().signal){
   const s=this.store,run=this.runner
   switch(p.op){
+   case 'sessionTree':return this.tree.query(p)
+   case 'deskInfo':{
+    check(this.desktop,'请在 Windows 独立窗口中使用。')
+    const {rev,dock,live,targets,lastVision,hasProgress,progress,note,stage}=this.desktop.view(false)
+    const success=stage==='draft'&&note?.startsWith('随机测试图')
+    return {rev,open:dock,live,targets,lastVision,hasProgress,progress,success,
+     testMessage:success||stage==='error'?note:''}
+   }
    case 'desktop':{
     check(this.desktop&&(!this.changing||['state','stop','clear'].includes(p.cmd)),'桌面组件不可用或设置正在更新。')
     return this.desktop.handle(p)

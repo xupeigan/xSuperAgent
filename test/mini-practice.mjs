@@ -6,6 +6,7 @@ import {mkdtempSync,writeFileSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 assert.deepEqual(localHint('在第二行输入测试通过。\n补充或纠正　改到第三行。'),{row:3,text:'测试通过'})
+assert.deepEqual(localHint('改成在第二行输入测试通过'),{row:2,text:'测试通过'})
 assert.deepEqual(localHint('第十二行输入 A'),{row:12,text:'A'})
 for(const text of ['随便弄一下','第四行','第零行输入文字','在第一行输入 A\n还要输入 B','请清空输入框'])assert(!localHint(text).row)
 const dir=mkdtempSync(join(process.env.WB_DEV_HOME,'practice-'))

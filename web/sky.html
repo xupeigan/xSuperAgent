@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>桌面助手 · xSuperAgent</title>
+<link href='/sky.css' rel='stylesheet'>
+<script src='/sky.js' defer></script>
+</head>
+<body>
+<section id='sky' aria-label='悬浮桌面助手'>
+ <form id='bar' autocomplete='off'>
+  <button type='button' id='orb' title='单击换位，拖动移动。方向键微调，Home 键复位' aria-label='切换悬浮条停靠位置'><span></span></button>
+  <input id='ask' maxlength='3000' placeholder='输入指令，或直接说话' aria-label='给桌面助手的指令' spellcheck='false'>
+  <button type='submit' id='go' class='round' title='发送指令 · Enter' aria-label='发送指令' hidden><svg viewBox='0 0 20 20'><path d='M10 16V4 M4 10l6-6 6 6'/></svg></button>
+  <button type='button' id='mic' class='round' title='说一句话 · 本机识别' aria-label='说一句话'><svg viewBox='0 0 20 20'><rect x='7' y='2' width='6' height='10' rx='3'/><path d='M4 9a6 6 0 0 0 12 0m-6 6v3'/></svg></button>
+  <button type='button' id='stop' class='round' title='停止并接管' aria-label='停止并接管' hidden><svg viewBox='0 0 20 20'><rect x='5' y='5' width='10' height='10' rx='2' fill='currentColor' stroke='none'/></svg></button>
+  <button type='button' id='close' title='收起桌面助手' aria-label='收起桌面助手'><svg viewBox='0 0 20 20'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
+ </form>
+ <main hidden id='card' aria-label='当前指令'>
+  <div id='message' role='status'></div>
+  <div id='detail'></div>
+  <div id='actions'></div>
+ </main>
+</section>
+</body>
+</html>

@@ -30,6 +30,17 @@ def parse(raw,mode):
  text=raw.strip()
  need(0<len(text)<=12000,'ACTION')
  if mode=='read':return {'kind':'answer','text':text}
+ if mode=='guide':
+  # Only a read-only pointer can be returned here, even if a model proposes an action.
+  raw_text=text.removeprefix(chr(96)*3+'json').removesuffix(chr(96)*3).strip()
+  try:obj=json.loads(raw_text)
+  except ValueError:return {'kind':'answer','text':text}
+  need(isinstance(obj,dict) and set(obj) in ({'text'},{'x','y','text'}) and isinstance(obj['text'],str) and obj['text'].strip(),'ACTION')
+  result={'kind':'answer','text':obj['text'][:4000]}
+  if 'x' in obj:
+   need(all(type(obj[k]) is int and 0<=obj[k]<=1000 for k in ('x','y')),'ACTION')
+   result['point']={'x':obj['x'],'y':obj['y']}
+  return result
  text=re.sub(r'^```(?:text|json)?\s*\n','',text,flags=re.I).removesuffix('```').strip()
  # Keep the original MiniSkydive parser, but apply a narrower single-turn grammar at both ends.
  if text.startswith('{') and text.endswith('}'):
@@ -132,11 +143,12 @@ class Engine:
    self.region=p.get('region',[0,0,1000,1000])
    return self.photo()
   need(self.token and self.token==p.get('token') and self.image is not None,'STALE')
+  if op=='spot':return target.spot(self.scope,self.box,self.image,p.get('point'),self.fixt)
   if op=='context':
    need(not self.pending and not self.awaiting,'STALE')
    if self.memory is None:
     self.mode=p['mode']
-    need(self.mode in ['read','assist'],'ACTION')
+    need(self.mode in ['read','guide','assist'],'ACTION')
     self.memory=SharedKVCacheMemory32K(p['system'],ContextConfig(max_tokens=16384,reserve_output_tokens=1024,persistent_desktop_memory=False,restore_recent_memory=False,prefill_on_rollover=False))
    else:need(self.mode==p['mode'],'STALE')
    # Keep only textual receipts. The last image is an ephemeral user attachment.

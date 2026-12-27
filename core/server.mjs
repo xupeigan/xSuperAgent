@@ -32,7 +32,7 @@ async function launch(){
    if(r==='quit')stop()
    else if(r==='counts')app.counts()
    else if(r==='mark'&&!closing)app.mark('MANUAL')
-   else if(!closing&&/^desk (show|voice|stop|dock|peek|away)$/.test(r))app.desktop.native(r.slice(5)).catch(()=>app.broadcast('warning',{message:'请在桌面助手面板中核对本次操作。'}))
+   else if(!closing&&/^desk (show|wake|dismiss|voice|stop|dock|peek|away)$/.test(r))app.desktop.native(r.slice(5)).catch(()=>app.broadcast('warning',{message:'请在桌面助手悬浮条中核对本次操作。'}))
    else if(r.startsWith('perf ')&&!closing)app.nativeSample(r.slice(5))
    else if(r==='perf_error'&&!closing)app.log('monitor_error')
    else{

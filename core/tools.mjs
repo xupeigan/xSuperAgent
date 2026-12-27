@@ -1,6 +1,7 @@
 import {join,resolve,relative,isAbsolute,parse as parts,dirname,sep} from 'node:path'
 import {existsSync,realpathSync,lstatSync,statSync,readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs'
 import {spawn} from 'node:child_process'
+import {isDocument,documentSize,readDocument} from './documents.mjs'
 import {check,cut,oneLine,hash,uuid,clamp,modulesRoot,UserError,safeEnv,abortError,ensure} from './lib.mjs'
 
 export const tests={
@@ -41,6 +42,11 @@ function locate(root,key,mayCreate=false){
   if(s.isSymbolicLink()||!inside(root,realpathSync.native(cur))||s.isFile()&&s.nlink>1)throw miss('此路径指向链接，已停止访问。')
  }
  return cur
+}
+export function localDocumentPath(root,requested){
+ if(typeof root!=='string'||!/^[A-Za-z]:[\\/]/.test(root)||root===parts(root).root||!isDocument(requested))throw miss()
+ const key=pathKey(isAbsolute(requested)?relative(root,requested):requested)
+ return locate(root,key)
 }
 const allowed=(paths,key)=>paths.some(a=>a==='.'||a.toLowerCase()===key.toLowerCase()||key.toLowerCase().startsWith(a.toLowerCase()+'/'))
 const normalize=(list,def)=>[...new Set((Array.isArray(list)?list:[]).filter(s=>String(s).trim()).map(x=>pathKey(x,true)))].slice(0,60)
@@ -98,7 +104,7 @@ export function schemas(p){
  if(!p.root)return list
  list.push(schema('work_list','按文件名的一部分列出允许的文件，最多返回 80 个。',{filter:str('相对路径中的文字，可留空')},[]),
   schema('work_search','搜索项目文本的字面内容，返回相对路径、行号和片段。',{query:str('非空字面文本，不是正则表达式'),filter:str('可选的文件后缀或部分路径')},['query']),
-  schema('work_read','按行读取允许的文本文件。修改前必须先读取。',{path:pathArg,start:num('起始行，默认 1'),lines:num('行数，上限 240')},['path']))
+  schema('work_read','读取本次允许的文本、代码、日志、CSV，或只读提取 XLSX、DOCX、PPTX 的正文。修改文本前必须先读取。',{path:pathArg,page:num('XLSX 工作表或 PPTX 页码，从 1 开始'),start:num('起始行或段落，默认 1'),lines:num('行数或段落数，上限 240')},['path']))
  if(p.writes.length)list.push(schema('work_edit','用精确且只出现一次的旧文本进行替换。保留原有 Windows 换行。不可删除文件。',{path:pathArg,before:str('已读取的原始片段，必须唯一'),after:str('替换片段')}),
   schema('work_create','只创建尚不存在的 UTF-8 文本文件。',{path:pathArg,content:str('新文件内容')}))
  if(p.tests.length)list.push(schema('work_test','只运行本批指定且受信的项目测试命令。',{preset:{type:'string',enum:p.tests,description:p.tests.map(k=>k+' = '+presets[k]).join('\n')}}))
@@ -109,11 +115,18 @@ function decodeText(bytes){
  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)}
  catch{throw new UserError('当前只支持读取和修改 UTF-8 文本。','ENCODING')}
 }
-function readText(file){
- const s=statSync(file)
- check(s.isFile()&&s.size<=3*1024*1024,'请选择不超过 3 MB 的文本文件。')
+function readSource(file){
+ const s=statSync(file),office=isDocument(file)
+ const cap=office?documentSize:3*1024*1024
+ check(s.isFile()&&s.size<=cap,office?'文档超过 12 MiB 上限。':'请选择不超过 3 MB 的文本文件。')
  const bytes=readFileSync(file)
- return {text:decodeText(bytes),digest:hash(bytes),bytes}
+ check(bytes.byteLength<=cap,'读取期间文件大小发生变化。')
+ return {digest:hash(bytes),bytes}
+}
+function readText(file){
+ check(!isDocument(file),'Office 文件仅供只读查阅。')
+ const result=readSource(file)
+ return {...result,text:decodeText(result.bytes)}
 }
 // Re-check versions only within the current project grant. Never return contents here.
 export async function inspectSources(batch,task,latest=()=>task,cache=null,signal=null){
@@ -131,17 +144,17 @@ export async function inspectSources(batch,task,latest=()=>task,cache=null,signa
       if(cache.seen.size>=600||cache.bytes+statSync(file).size>120*1024*1024){
        known.set(key,null)
       }else{
-       const result=readText(file)
+       const result=readSource(file)
        cache.bytes+=result.bytes.length;cache.seen.set(file,result.digest)
       }
      }
-     if(!known.has(key))known.set(key,cache?cache.seen.get(file):readText(file).digest)
+     if(!known.has(key))known.set(key,cache?cache.seen.get(file):readSource(file).digest)
      if(cache||known.size%4===0)await new Promise(res=>setImmediate(res))
     }
     status=!known.get(key)?'limited':known.get(key)===row.digest?'same':'changed'
    }
   }catch(e){status=e.code==='SCOPE'?'denied':'unavailable'}
-  rows.push({path:row.path,start:row.start,end:row.end,status})
+  rows.push({path:row.path,...(row.location?{location:row.location}:{}),start:row.start,end:row.end,status})
  }
  return rows
 }
@@ -285,6 +298,18 @@ export class ProjectTools{
   if(name!=='work_test'&&!allowed(p.reads,path))throw miss()
   const file=locate(p.root,path,name==='work_create')
   if(name==='work_read'){
+   if(isDocument(path)){
+    const {bytes,digest}=readSource(file)
+    const data=await readDocument(bytes,path,arg,signal)
+    signal.throwIfAborted();fresh()
+    const {start,end,location}=data
+    if(start&&end){
+     context.sources??=[]
+     if(!context.sources.some(row=>row.path===path&&row.digest===digest&&row.location===location&&row.start===start&&row.end===end))
+      context.sources.push({path,digest,location,project:hash(p.root.toLowerCase()),start,end})
+    }
+    return path+'\n'+data.text
+   }
    const {text,digest}=readText(file)
    const start=clamp(arg.start,1,5000000,1),count=clamp(arg.lines,1,240,120)
    const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/)

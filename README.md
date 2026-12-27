@@ -4,30 +4,39 @@
 
 **简体中文**　|　[English](README.en.md#xsuperagent)
 
-**把清单交给 AI 逐项处理，继续手头的会话。**
+**直接说目标，在同一条会话里查资料、委派和跟进。**
 
-[**下载 Windows x64 免安装版**](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/xSuperAgent-0.7.0-windows-x64.zip) · [版本与校验值](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.7.0) · [使用指南](docs/USAGE.md) · [从源码构建](BUILD.md)
+[使用指南](docs/USAGE.md) · [从源码构建](BUILD.md) · [下载 Windows x64 免安装版](https://github.com/xupeigan/xSuperAgent/releases/download/v0.8.0/xSuperAgent-0.8.0-windows-x64.zip) · [版本与校验值](https://github.com/xupeigan/xSuperAgent/releases/tag/v0.8.0)
 
 </div>
 
-xSuperAgent 是一款 Windows 个人 AI 工作台。左侧保留 DeepSeek Harness 原版会话，右侧的 Super Agent 面板负责拆分任务、批量执行和复核。可以直接写下目标，也可以导入 Excel、CSV 或粘贴清单。
+xSuperAgent 是运行在 Windows 上的个人 AI 助手。它在 DeepSeek Harness 原版会话里增加了 Super Agent 主会话、可展开的执行记录和按需唤起的桌面助手。可以先聊一个问题，查证后再决定是否委派。后台工作进行时，其他会话可以继续使用。
 
-比如，一次导入 **24 个缺陷**，让 AI 逐项整理复现步骤和证据，只把第 5 项和第 9 项交给另一个模型复核。新材料到了，按编号补充即可。处理期间可以继续其他会话，进度自动保存在本机。
+**0.8.0** 将委派入口移到左侧。升级后，点 **Super Agent** 旁的 **＋** 开始主会话。
 
-| [1. 核对任务与授权](docs/screens/batch.png) | [2. 安排多席讨论](docs/screens/discussion.png) | [3. 汇总并追溯原项](docs/screens/summary.png) |
-|:---:|:---:|:---:|
-| <a href="docs/screens/batch.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/batch.png" alt="预览 24 个模拟缺陷，核对批次权限" width="270"></a> | <a href="docs/screens/discussion.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/discussion.png" alt="设置主分析、证据核查和验证者，讨论两轮" width="241"></a> | <a href="docs/screens/summary.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/summary.png" alt="从小结回到第 5 项与第 9 项" width="270"></a> |
+![主会话、批次进度和未发送的草稿](docs/screens/batch.png)
 
-点击标题或图片可查看原图。截图使用模拟数据，模型名称和回答仅供演示。
+## 从一句话开始
+
+点左侧 **Super Agent → ＋**，直接用熟悉的输入框交流。
+
+> 对照发布说明、需求文档和测试记录，列出这次上线最需要关注的风险。引用证据，先和我讨论。
+
+可以用 `@` 引用工作区里的文件。主会话能查找文件、搜索文本、读取代码和日志，也能读取本地 XLSX、DOCX、PPTX 的正文。需要他人视角时，选中回答片段发起 **多 AI 讨论**。
+
+> 把最重要的两项分开复核。第一项检查实际代码，第二项核对文档依据。暂时不修改项目。最后告诉我还缺什么材料。
+
+核对本次委派的目标、路径和操作范围，确认后由后台执行。点主会话名称只打开对话，点左侧箭头才展开执行记录。子会话只读。点 **带 #9 回主会话** 把编号追加到现有草稿，核对后自行发送。
+
+| 只打开需要的记录 | 查看证据，回到主会话 |
+|:--:|:--:|
+| [![展开会话](docs/screens/columns.png)](docs/screens/columns.png) | [![第九项执行记录](docs/screens/result.png)](docs/screens/result.png) |
 
 ## 第一次试用
 
-1. 下载 [Windows 免安装包](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/xSuperAgent-0.7.0-windows-x64.zip)，核对 [SHA-256](https://github.com/xupeigan/xSuperAgent/releases/download/v0.7.0/SHA256SUMS.txt)，完整解压后双击 `SuperAgent.exe`。首次启动需要准备运行文件。
-2. 读完欢迎说明，按 `Ctrl + Shift + J` 打开面板。点 **离线演示**，试着暂停、继续和查看进度。演示使用固定内容，无需密钥。
-3. 拖入 [examples/sample.xlsx](examples/sample.xlsx)，选择第一张表，预览 24 项缺陷。在筛选框输入“支付”，点 **仅选匹配项**，应选中 5 项。预览和存草稿都无需模型。
-4. 要执行自己的任务，在 **模型与设置** 添加获准使用的 OpenAI Chat Completions 或 Anthropic Messages 兼容接口。先测试连接和工具调用。模型请求可能产生费用。
-
-> **Windows 10/11 x64** · .NET Framework 4.8 · Microsoft Edge WebView2 Runtime · Windows PowerShell。无需另装 Node.js 或 Python。界面以中文为主。当前为未签名的公开预览版。请遵守设备准入要求，导入业务资料前阅读[数据边界](SECURITY.md)。
+1. 在 Windows x64 上完整解压，双击 `SuperAgent.exe`。需要 .NET Framework 4.8、WebView2 和 Windows PowerShell。程序未签名，请核对来源和 SHA-256，并遵守设备管理要求。
+2. 在 **更多 → 设置 → 模型** 接入获准使用的模型，支持 OpenAI Chat Completions 和 Anthropic Messages。可先通过 **设置 → 会话与性能 → 运行离线演示** 查看模拟流程。
+3. 工作目标可以直接来自对话。只有想把每行当成独立任务时，才需要 **委派工作 → 导入清单** 或粘贴。可用 [示例工作簿](examples/sample.xlsx) 试一批缺陷或需求。
 
 ## 按批授权，按编号跟进
 
@@ -48,19 +57,19 @@ xSuperAgent 是一款 Windows 个人 AI 工作台。左侧保留 DeepSeek Harnes
 
 ## 桌面助手
 
-<a href="docs/screens/dock.png"><img src="https://cdn.jsdelivr.net/gh/xupeigan/xSuperAgent@58d6c0badccd8f4d8b9c134de546e27c2b6e1a3e/docs/screens/dock.png" alt="桌面悬浮条上的听写、查看与接管按钮" width="500"></a>
+点击左侧 **桌面助手**，或在其他应用中按 `Ctrl + Alt + J`。在悬浮条中输入指令，或点麦克风说一句。蓝点支持单击换位和拖动。
 
-打开 **桌面助手**，输入“在第二行输入测试通过”，打开本地练习表。点 **改口**，把指令改成“在第三行输入测试通过”。重新打开练习表，核对标记，选择 **预览填写 → 确认这一步**。第二行应保持空白，第三行显示“测试通过”。整个练习可以离线进行。
+![桌面助手悬浮条](docs/screens/dock.png)
 
-- 听写由本机 SenseVoiceSmall 完成，点按才启动录音。启用悬浮条后，`Ctrl + Alt + 空格` 听写，`Ctrl + Alt + J` 查看，`Ctrl + Alt + X` 接管。
-- 看图需要支持图像的模型。发送前确认画面范围和接收服务。每次控制一个窗口，逐步确认点击、滚动或填写。部分标准空白输入框支持填写和读回。
-- 浏览器、Excel 和自绘控件的可用性取决于目标应用。不要用于敏感提交或不可撤销的操作。接管无法撤销已经发出的动作。
+- 悬浮条开启时，`Ctrl + Alt + 空格` 本机听写，`Ctrl + Alt + X` 停止并接管。试试“帮我找第 9 项”，再改口“换到第 5 项”。
+- 需要看屏幕时先选窗口、框选区域和确认接收模型。每次发图、点击和填写都需单独确认。带回草稿或转交时只带文字。
+- 本机填写支持部分标准空输入框。Excel、浏览器等可能需要手动粘贴。请核对实际效果，避免付款、删除、提交和密码操作。
 
 ## 更新与开发
 
 退出窗口和托盘，备份旧 EXE 以及整个 `%LOCALAPPDATA%\PersonalHarness`，再替换程序。只复制 EXE 到另一台电脑不会带走个人资料。回退请使用旧程序和配套备份。
 
-长会话压测曾出现一次聊天区域空白。若遇到这种情况，先保存可见草稿，待重要操作结束后重启，核对最近回复和任务状态再决定是否重试。详见[已知限制](CHANGELOG.md)。
+旧版长会话压测曾出现一次聊天区域空白。若遇到这种情况，先保存可见草稿，待重要操作结束后重启，核对最近回复和任务状态再决定是否重试。详见[已知限制](CHANGELOG.md)。
 
 - [使用指南](docs/USAGE.md) · 解压后的本地图文教程在 `docs/index.html`
 - [模块与升级路径](docs/architecture.md) · [构建、测试和打包](BUILD.md) · [参与开发](CONTRIBUTING.md)

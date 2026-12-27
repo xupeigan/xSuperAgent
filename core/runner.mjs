@@ -121,7 +121,7 @@ export class Runner{
    for(const t of tasks)t.audit=ids==='all'||ids.includes(t.n)
   }
   b.autoBrief=mode!=='demo'&&input.autoBrief===true
-  this.store.create(b,tasks,input.requestId||null,null,input.once,input.planId,input.planStamp)
+  this.store.create(b,tasks,input.requestId||null,null,input.once,input.planId,input.planStamp,input.parentSid)
   this.schedule();return id
  }
  async fromChat(input,session){
@@ -130,18 +130,18 @@ export class Runner{
    const goal=cut(input.goal,10000),lines=cut(input.lines,64000)
    check(goal||lines,'没有收到目标，请提供需要委派的工作。')
    const requestId=this.store.incoming(session,{action:'preview',goal,lines})
-   return '预览单 '+requestId.slice(0,8)+' 已送入 Super Agent。请用户打开面板核对条目和本次授权，尚未开始执行。'
+   return '预览单 '+requestId.slice(0,8)+' 已送入 Super Agent。请用户点击“核对委派与授权”，核对条目和本次范围，尚未开始执行。'
   }
   if(input.action==='list'){
    const list=this.store.linked(session)
    return list.length?list.map(({id,title,counts,total})=>id+'　'+title+'　完成 '+(counts.done||0)+' / '+total).join('\n'):'当前会话还没有关联的批次。'
   }
   const b=this.store.fromSession(session,cut(input.batch,30))
-  if(!b)return '当前会话没有关联的已授权批次。请打开 Super Agent 面板查看或委派。'
+  if(!b)return '当前会话没有关联的已授权批次。请在左侧 Super Agent 中选择对应主会话，或直接告诉我工作目标。'
   if(input.action==='propose_change'){
    check(input.goal,'请说明要调整哪些事项。')
    this.store.incoming(session,{action:'change',batch:b.id,title:b.title,goal:cut(input.goal,4000)})
-   return '调整要求已发送到面板。请用户在面板核对受影响的条目，新要求尚未执行。'
+   return '调整要求已生成预览。请用户核对受影响的条目，新要求尚未执行。'
   }
   const counts=this.store.counts(b.id),rows=this.store.cards(b.id)
   const selection=cut(input.items,480)

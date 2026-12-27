@@ -48,7 +48,7 @@ def meta(file,extra=''):
  v='using System.Reflection;\n[assembly: AssemblyTitle("Super Agent")]\n[assembly: AssemblyProduct("Super Agent")]\n[assembly: AssemblyVersion("'+VERSION+'.0")]\n[assembly: AssemblyFileVersion("'+VERSION+'.0")]\nnamespace PersonalHarness{internal static class Release{public const string Version="'+VERSION+'";'+extra+'}}\n'
  (dest/file).write_text(v,'utf8')
  return dest/file
-compile('Workspace.exe',[meta('WindowVersion.cs'),ROOT/'native/Window.cs',ROOT/'native/Checks.cs',ROOT/'native/Handoff.cs',ROOT/'native/Memory.cs',ROOT/'native/DesktopDock.cs'],['/r:System.Web.Extensions.dll','/r:Microsoft.Web.WebView2.Core.dll','/r:Microsoft.Web.WebView2.WinForms.dll'])
+compile('Workspace.exe',[meta('WindowVersion.cs'),ROOT/'native/Window.cs',ROOT/'native/Checks.cs',ROOT/'native/Handoff.cs',ROOT/'native/Memory.cs',ROOT/'native/DesktopDock.cs',ROOT/'native/DesktopHost.cs',ROOT/'native/Integration.cs'],['/r:System.Web.Extensions.dll','/r:Microsoft.Web.WebView2.Core.dll','/r:Microsoft.Web.WebView2.WinForms.dll'])
 compile('VoiceInput.exe',[meta('VoiceVersion.cs'),ROOT/'native/VoiceInput.cs'],window=False)
 compile('Practice.exe',[ROOT/'native/Practice.cs'],['/r:System.Windows.Forms.dll','/win32manifest:'+str(ROOT/'native/desktop.manifest'),'/win32icon:'+str(dest/'app.ico')],window=False)
 if '--compile-only' in sys.argv:

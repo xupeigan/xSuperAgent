@@ -28,6 +28,19 @@ namespace PersonalHarness {
    await c.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent","{\"type\":\"rawKeyDown\",\"key\":\"Enter\",\"code\":\"Enter\",\"windowsVirtualKeyCode\":13}");
    await c.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent","{\"type\":\"keyUp\",\"key\":\"Enter\",\"code\":\"Enter\",\"windowsVirtualKeyCode\":13}");
   }
+  async Task ExpectDock(string condition,string step,int ticks=150){
+   for(int j=0;j<ticks&&!quitting;j++){
+    if(dock!=null&&dock.Ready&&dock.Browser!=null&&(await dock.Browser.ExecuteScriptAsync("Boolean("+condition+")"))=="true")return;
+    await Task.Delay(125);
+   }
+   if(dock!=null&&dock.Ready)Desktop.Trace("Dock state "+await dock.Browser.ExecuteScriptAsync("document.querySelector('#sky')?.dataset.stage"));
+   throw new InvalidOperationException("Synthetic dock did not reach "+step);
+  }
+  async Task Snapshot(CoreWebView2 c,string name){
+   await Task.Delay(150);
+   using(var fs=new FileStream(Path.Combine(Desktop.CheckRoot,name+".png"),FileMode.Create,FileAccess.Write))
+    await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,fs);
+  }
   async Task VerifyDesk(){
    string qa=Desktop.CheckRoot;
    if(!Desktop.QA||!File.Exists(Path.Combine(qa,"test-desktop.txt")))return;
@@ -36,43 +49,33 @@ namespace PersonalHarness {
    for(int i=0;i<100&&chat<3;i++)await Task.Delay(120);
    if(chat<3)throw new InvalidOperationException("Expected 3 foreground requests");
    await ExpectUi(panel,"UI.current?.counts.running===2","2 waiting background requests");
-   OpenDesk();
-   await ExpectUi(panel,"UI.view==='desktop'&&desk.s?.stage==='empty'&&!!document.querySelector('#deskDock')","desktop home");
-   await p.ExecuteScriptAsync("document.querySelector('#deskDock').click()");
-   await ExpectUi(panel,"desk.s.dock","desktop dock");
-   await Task.Delay(350);
-   if(dock==null||!dock.Visible||hotWake||hotSpeak||hotStop)throw new InvalidOperationException("Unexpected dock state");
-   using(var bitmap=new System.Drawing.Bitmap(dock.ClientSize.Width,dock.ClientSize.Height)){
-    dock.DrawToBitmap(bitmap,new System.Drawing.Rectangle(0,0,bitmap.Width,bitmap.Height));
-    bitmap.Save(Path.Combine(qa,"native-dock.png"),System.Drawing.Imaging.ImageFormat.Png);
-   }
-   await p.ExecuteScriptAsync("document.querySelector('[data-go=deskPractice]').click()");
-   await ExpectUi(panel,"desk.s?.stage==='preview'&&desk.s.practice&&desk.point?.y>600&&document.querySelector('#deskImage')?.naturalWidth>0","local practice",400);
-   await p.ExecuteScriptAsync("document.querySelector('[data-go=deskPoint]').click()");
-   await ExpectUi(panel,"desk.s?.stage==='approval'&&document.querySelector('.d-fill')?.textContent==='测试通过'&&document.querySelector('#deskImage')?.naturalWidth>0","practice grant");
-   SendDesk("peek");for(int j=0;j<35&&!dock.ShowingText;j++)await Task.Delay(120);
-   if(!dock.ShowingText)throw new InvalidOperationException("Dock could not reveal local text");
-   using(var bitmap=new System.Drawing.Bitmap(dock.ClientSize.Width,dock.ClientSize.Height)){
-    dock.DrawToBitmap(bitmap,new System.Drawing.Rectangle(0,0,bitmap.Width,bitmap.Height));
-    bitmap.Save(Path.Combine(qa,"native-dock-text.png"),System.Drawing.Imaging.ImageFormat.Png);
-   }
+   await original.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-xsa=desk]').click()");
+   await ExpectDock("document.querySelector('#sky')?.dataset.stage==='empty'&&document.querySelector('#card').hidden","floating input");
+   if(open||!dock.Visible||hotWake||hotSpeak||hotStop)throw new InvalidOperationException("Unexpected dock state");
+   await Snapshot(dock.Browser,"native-dock");
+   // Only this isolated acceptance profile invokes the dedicated synthetic target.
+   await p.ExecuteScriptAsync("void call('desktop',{cmd:'state'}).then(v=>call('desktop',{cmd:'practice',rev:v.rev,goal:'在第三行输入测试通过'}))");
+   const string image="document.querySelector('#detail img')?.naturalWidth>0";
+   await ExpectDock("document.querySelector('#sky')?.dataset.stage==='preview'&&document.querySelector('#value')?.value==='测试通过'&&"+image,"local practice",400);
+   await Snapshot(dock.Browser,"native-dock-text");
+   await dock.Browser.ExecuteScriptAsync("document.querySelector('#actions .primary').click()");
+   await ExpectDock("document.querySelector('#sky')?.dataset.stage==='approval'&&document.querySelector('.field')?.textContent==='测试通过'&&"+image,"practice grant");
+   if(!dock.ShowingText)throw new InvalidOperationException("No local preview");
    Desktop.Trace("NATIVE_MINI_ARMED");
    CollectMemory();
    await ExpectUi(panel,"UI.boot.memory?.desktop>0","desktop worker meter",90);
-   using(var fs=new FileStream(Path.Combine(qa,"native-practice.png"),FileMode.Create,FileAccess.Write))await p.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,fs);
+   await Snapshot(dock.Browser,"native-practice");
    for(int k=0;k<400&&!File.Exists(Path.Combine(qa,"measurement.complete"));k++)await Task.Delay(100);
    if(chat<3||!File.Exists(Path.Combine(qa,"measurement.complete")))throw new InvalidOperationException("Missing concurrent window measurement");
-   await p.ExecuteScriptAsync("document.querySelector('[data-go=deskConfirm]').click()");
-   await ExpectUi(panel,"desk.s?.stage==='after'&&desk.s.count===1&&desk.s.receipt.includes('读回一致')&&document.querySelector('#deskImage')?.naturalWidth>0","practice feedback");
-   using(var fs=new FileStream(Path.Combine(qa,"native-feedback.png"),FileMode.Create,FileAccess.Write))await p.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,fs);
+   await dock.Browser.ExecuteScriptAsync("document.querySelector('#actions .primary').click()");
+   await ExpectDock("document.querySelector('#sky')?.dataset.stage==='after'&&document.querySelector('#message').innerText.includes('读回一致')&&"+image,"practice feedback");
+   await Snapshot(dock.Browser,"native-feedback");
    SendDesk("stop");
-   await ExpectUi(panel,"desk.s?.stage==='interrupted'&&!desk.s.picture","stop from dock");
-   await p.ExecuteScriptAsync("document.querySelector('#deskDock').click()");
-   await ExpectUi(panel,"!desk.s.dock","dock close");
-   await p.ExecuteScriptAsync("document.querySelector('[data-go=deskClear]').click()");
-   await ExpectUi(panel,"desk.s.stage==='empty'","task cleared");
-   await p.ExecuteScriptAsync("document.querySelector('[data-go=deskBack]').click()");
-   await ExpectUi(panel,"UI.view==='batch'&&UI.current?.counts.running===2","back to waiting batch");
+   await ExpectDock("document.querySelector('#sky')?.dataset.stage==='interrupted'&&!document.querySelector('#detail img')","stop from dock");
+   await dock.Browser.ExecuteScriptAsync("document.querySelector('#close').click()");
+   for(int k=0;k<60&&dock!=null;k++)await Task.Delay(120);
+   if(dock!=null||open)throw new InvalidOperationException("Unexpected dock or sheet after dismiss");
+   await ExpectUi(panel,"UI.view!=='desktop'&&UI.current?.counts.running===2","unchanged work");
    if(chat<3)throw new InvalidOperationException("A chat request stopped during practice");
    Desktop.Trace("NATIVE_MINI_OK");
   }
@@ -85,9 +88,26 @@ namespace PersonalHarness {
    MarkNow();
    await ExpectUi(panel,"UI.boot.monitor&&UI.boot.memory?.complete&&UI.boot.memory.measured>=4","native counters",100);
    Desktop.Trace("NATIVE_COUNTERS_OK");
-   await InsertSample("PACKED_ASSIGN · 用 Super Agent 逐项核对以下 24 份合成材料。");
-   await ExpectUi(panel,"document.querySelector('[data-go^=\"incoming:\"]')","delegation");
-   await p.ExecuteScriptAsync("document.querySelector('[data-go^=\"incoming:\"]').click()");
+   ShowPanel(false,false);
+   TellChat(new {op="showSettings",section="models"});
+   await ExpectUi(panel,"UI.mounted&&UI.section==='models'&&document.querySelector('[data-go=addModel]')","models section",65);
+   await Task.Delay(250);
+   if(mounted!="models"||!side.Visible||seat.Width<210||seat.Height<180||!main.Bounds.Contains(side.Bounds))throw new InvalidOperationException("Settings bounds");
+   await Snapshot(p,"native-models");
+   await original.CoreWebView2.ExecuteScriptAsync("Array.from(document.querySelectorAll('[data-shortcut-modal=settings] nav button')).find(b=>b.innerText.includes('会话与性能'))?.click()");
+   await ExpectUi(panel,"UI.mounted&&UI.section==='performance'&&document.querySelector('#concurrency')","performance section",45);
+   TellChat(new {op="dismissSettings"});
+   await ExpectUi(original,"!document.querySelector('[data-shortcut-modal=settings]')","dismiss settings",45);
+   await ExpectUi(panel,"!UI.mounted","unseat",45);
+   if(open||side.Visible)throw new InvalidOperationException("Orphan settings");
+   Desktop.Trace("NATIVE_SETTINGS_OK");
+   await ExpectUi(original,"document.querySelector('[data-xsa=create]')&&document.querySelector('[data-xsa=desk]')","sidebar");
+   await original.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-xsa=create]').click()");
+   await ExpectUi(original,"document.querySelector('[data-xsa-strip]')","parent session");
+   Desktop.Trace("NATIVE_SUPERVISOR");
+   await InsertSample("PACKED_ASSIGN · 读取交付说明.md 和参考.xlsx 的需求复核部分作为依据，委派 24 份合成材料。");
+   await ExpectUi(original,"document.querySelector('.xsa-strip [data-xsa=incoming]')","delegation");
+   await original.CoreWebView2.ExecuteScriptAsync("document.querySelector('.xsa-strip [data-xsa=incoming]').click()");
    await ExpectUi(panel,"document.querySelectorAll('.rowCheck:checked').length===24&&document.querySelector('#projectRoot')?.value===''&&UI.draft.requestId","rows");
    Desktop.Trace("NATIVE_24_PREVIEW");
    await p.ExecuteScriptAsync("document.querySelector('#auditOn').click();document.querySelector('#auditor').value=UI.boot.models[1].id;document.querySelector('#auditNumbers').value='5,9';document.querySelector('#autoBrief').click();document.querySelector('#sendBatch').click()");
@@ -95,7 +115,9 @@ namespace PersonalHarness {
    await p.ExecuteScriptAsync("document.querySelector('#modalOK').click()");
    await ExpectUi(panel,"UI.current?.counts.running===2&&UI.current.total===24&&UI.current.policy.root===''","background tasks");
    await ExpectUi(original,"document.body.innerText.includes('已生成委派预览')","native response");
-   if(lowChat||lowPanel)throw new InvalidOperationException("Unexpected memory hint while working");
+   if(lowChat)throw new InvalidOperationException("Unexpected memory hint while working");
+   await ExpectUi(original,"document.querySelector('[data-xsa^=expand-]')&&!document.querySelector('.xsa-child')","collapsed tree");
+   if(open)throw new InvalidOperationException("Authorization sheet remained open");
    Desktop.Trace("NATIVE_BACKGROUND_2");
    ShowPanel(false,false);await Task.Delay(650);
    for(int j=1;j<=3;j++){
@@ -110,7 +132,9 @@ namespace PersonalHarness {
    }
    await VerifyDesk();
    await ExpectUi(original,"document.body.innerText.includes('第 3 份独立材料已收到')","third foreground session",430);
-   ShowPanel(true,false);await Task.Delay(400);
+   await original.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-xsa^=parent-]').click()");
+   await ExpectUi(original,"document.querySelector('.xsa-strip [data-xsa=control]')&&!document.querySelector('.xsa-child')","parent selection");
+   await original.CoreWebView2.ExecuteScriptAsync("document.querySelector('.xsa-strip [data-xsa=control]').click()");
    await ExpectUi(panel,"UI.current?.counts.done===24&&document.querySelector('#reportStrip')?.innerText.includes('查看汇总')","24 complete and report",350);
    await p.ExecuteScriptAsync("document.querySelector('[data-go=report]').click()");
    await ExpectUi(panel,"document.querySelector('#reportContent .message.answer')?.innerText.includes('所有 24 项已经核对')","evidence report");

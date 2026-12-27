@@ -3,7 +3,7 @@ const actionable={pause:['running','queued'],resume:['paused','blocked'],cancel:
 const actionsList={pause:['暂停','pause'],resume:['继续','play'],priority:['优先','flag'],retry:['重试','refresh'],cancel:['取消任务','stop'],scope:['改要求','edit'],ack:['核对完成','tick'],reply:['继续处理','send']}
 function visibleItems(){
  const b=UI.current,s=UI.search.toLowerCase(),filter=UI.filter
- return b.items.filter(t=>(filter==='all'||t.state===filter||filter==='issues'&&['failed','blocked','verify'].includes(t.state))&&(!s||[t.title,t.ref,t.source,t.n,t.summary].join(' ').toLowerCase().includes(s)))
+ return b.items.filter(t=>(filter==='all'||t.state===filter||filter==='issues'&&['failed','blocked','verify'].includes(t.state))&&(!s||(/^#\d+$/.test(s)?t.n===Number(s.slice(1)):[t.title,t.ref,t.source,t.n,t.summary].join(' ').toLowerCase().includes(s))))
 }
 function batchStats(b){
  const n=s=>b.counts[s]||0,done=n('done'),attention=n('failed')+n('blocked')+n('verify')
@@ -145,7 +145,7 @@ function taskHtml(t,b){
  <details><summary>原始材料与当前要求</summary><div class="soft smalltext pre">${esc(t.goal)}\n\n${esc(t.body)}</div></details>
  ${t.sources?.length?`<details><summary>实际读取记录　<span class="hint">${t.sources.length} 段</span></summary>
  <div class="col"><p class="hint">显示最近有记录的读取范围。版本对应读取时刻。后续修改可能改变文件内容。比对只在当前授权内计算本机版本，不发送给模型。</p>
- <div class="soft mono pre smalltext" id="sourceProof">${esc(t.sources.map(x=>x.path+'　L'+x.start+'–'+x.end+'　'+x.digest.slice(0,12)).join('\n'))}</div>
+ <div class="soft mono pre smalltext" id="sourceProof">${esc(t.sources.map(x=>x.path+'　'+(x.location||'L')+x.start+'–'+x.end+'　'+x.digest.slice(0,12)).join('\n'))}</div>
  <div class="actions small">${btn('sourceStatus','比对当前版本','refresh','outline')}${btn('copy:sourceProof','复制依据','copy','muted')}</div></div></details>`:''}
  <details><summary>授权与执行回执　<span class="hint">${t.receipts.length} 条</span></summary>
  <div class="col"><div class="soft pre smalltext">${esc(policySummary(t.policy))}</div>
@@ -155,8 +155,17 @@ function taskHtml(t,b){
  ${t.state==='running'?`<div class="message"><div class="row">${status('running')}<span class="hint">${esc(t.step)}</span></div><div class="pre mt" id="stream">${esc(UI.streams.get(t.id)||'')}</div></div>`:''}
  </section></div>`
 }
+on.returnParent=async()=>{
+ const b=UI.current,t=UI.task
+ const sid=await call('sessionTree',{kind:'owner',batch:b.id})
+ if(UI.task?.id===t.id&&UI.current?.id===b.id&&UI.view==='task')integrated('reference',{sid,batch:b.id,n:t.n,title:b.title})
+}
 function taskFoot(){
  const t=UI.task,b=UI.current
+ if(UI.unified&&b.mode==='work'&&!b.archived){
+  foot('<div class="between wrap"><span class="hint">补充要求由 Super Agent 统一跟进</span>'+btn('returnParent','带 #'+t.n+' 回主会话','forward','primary')+'</div>')
+  return
+ }
  const ok=!b.archived&&b.mode!=='demo'&&['done','failed','blocked','paused'].includes(t.state)
  if(!ok){foot();return}
  const label=t.state==='done'?'追问':'补充并继续'
@@ -233,8 +242,14 @@ on.discussItem=async()=>{
  <label><span>仅发送下列材料</span>${area('reviewSource',short(t.body+'\n\n'+material,24000),'',7)}</label>`,
  {ok:'选择模型',collect:()=>({goal:must(qv('reviewPurpose').trim(),'请填入要求。'),data:must(qv('reviewSource').trim(),'请填入材料。')})})
  if(!v)return
- if(!await canReplace())return
- UI.draft=freshDraft({goal:v.goal,title:'复核 · '+t.title,mode:'discuss',rows:[{title:t.title,body:v.data,source:'复核 #'+t.n,ref:t.ref,use:true}]})
+ const parentSid=UI.unified?await call('sessionTree',{kind:'owner',batch:UI.current.id}):''
+ if(UI.unified){
+  const key=draftKey('discuss',parentSid)
+  preserveDraft()
+  if(!await canReplace(drafts.get(key)||{}))return
+  useDraft(key,{parentSid})
+ }else if(!await canReplace())return
+ UI.draft=freshDraft({parentSid,goal:v.goal,title:'复核 · '+t.title,mode:'discuss',rows:[{title:t.title,body:v.data,source:'复核 #'+t.n,ref:t.ref,use:true}]})
  nav('preview')
 }
 async function reloadView(){

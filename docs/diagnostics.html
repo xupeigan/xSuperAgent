@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>本机诊断摘要 · Super Agent 0.7.0</title>
+<title>本机诊断摘要 · Super Agent 0.8.0</title>
 <style>
 :root{color-scheme:light;--ink:#101e3b;--blue:#2356d9;--body:#455c78;--muted:#5b6e8b;--line:#e1e7f0;--teal:#077661}
 *{box-sizing:border-box}body{margin:0;font:15px/1.75 'Segoe UI','Microsoft YaHei UI',sans-serif;color:var(--body);background:#f5f8fc;overflow-wrap:anywhere}main{margin:auto;padding:40px 0;width:min(1060px,93%)}h1,h2,h3,p{margin:0}h1,h2,h3,strong,b{color:var(--ink)}h1{font-size:clamp(27px,4vw,39px);line-height:1.3;margin:11px 0}h2{font-size:20px;line-height:1.45}p+p{margin-top:6px}.brand{font-size:14px;font-weight:630;letter-spacing:.07em;color:var(--blue)}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.desc{font-size:16px;max-width:850px}.hint,small{font-size:14px;color:var(--muted)}button{border-radius:9px;font:inherit;line-height:1.4;padding:10px 15px;color:var(--blue);background:white;border:1px solid #cbd8ed;cursor:pointer}button:hover{background:#f0f6ff}button:focus-visible{outline:3px solid #7c9cff;outline-offset:3px}button.main{background:var(--blue);border-color:var(--blue);color:white;font-weight:600}button.main:hover{background:#1645c7}button:disabled{opacity:.48;cursor:default}.box{background:white;border:1px solid var(--line);border-radius:16px;margin-top:19px;padding:23px 25px}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}.summary div{background:#f1f5ff;padding:15px 16px;border-radius:11px}.summary b{display:block;font-size:26px;line-height:1.6;color:#2149b3}.summary small{display:block;font-size:13px}.issues{padding:13px 15px;border-left:3px solid #e5a33f;background:#fff8ec;color:#80551d;margin:10px 0;border-radius:7px}.ok{color:var(--teal);background:#eff9f7;border-color:var(--teal)}#msg{margin:13px 0 0;color:var(--teal);font-weight:550}#msg.error{color:#ab3213}.pill{background:#e7f6f3;color:var(--teal);padding:3px 10px;font-size:13px;font-weight:600;border-radius:20px}table{border-collapse:collapse;width:100%;text-align:right;margin:15px 0}th,td{padding:11px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{background:#f3f6fb;font-weight:550}th:first-child,td:first-child{text-align:left}td:first-child{width:49%}#timing{overflow:auto}#tree .summary{margin-bottom:18px}td .hint{display:block;font-size:13px}.tag{color:var(--blue);background:#ecf2ff;font-weight:600;border-radius:6px;padding:3px 8px}ul{padding-left:20px;margin-bottom:0}li+li{margin-top:5px}#guide ol{padding-left:24px;margin-bottom:7px}.intro{background:#e9f1ff;color:#2c4b85;padding:15px;border-radius:10px;margin-top:18px}.summary div.issue b{color:#ac4b17}.starter{display:grid;grid-template-columns:1fr 1fr;gap:22px}#guide h3{font-size:17px}#guide p{margin:8px 0}footer{margin-top:19px;font-size:14px;color:var(--muted)}#exportPane textarea{width:100%;max-height:410px;font:14px/1.7 Consolas,'Microsoft YaHei',monospace;color:#182944;padding:13px;background:#f6f8fc;border-radius:10px;margin:12px 0;border:1px solid var(--line);resize:vertical}summary{cursor:pointer;color:var(--blue);font-weight:600}details{margin-top:15px}
@@ -11,13 +11,13 @@
 </style>
 </head>
 <body><main>
-<div class="row"><span class="brand">SUPER AGENT　/　0.7.0</span><span class="pill">仅在本页处理</span></div>
+<div class="row"><span class="brand">SUPER AGENT　/　0.8.0</span><span class="pill">仅在本页处理</span></div>
 <h1>看清一次等待发生在哪里</h1>
 <p class="desc">对照问题标记、进程树内存、模型响应和排队用时，找出值得优先排查的环节。页面不连接网络，不接收项目文件。关闭页面即丢弃本页结果。</p>
 <div class="bar"><input type="file" id="file" accept=".json,application/json" hidden><button id="pick" class="main">选择诊断 JSON</button><button id="sample">查看模拟示例</button><button id="reset" disabled>清空本页</button></div>
 <p id="msg" role="status" aria-live="polite"></p>
 <section class="box" id="guide"><div class="starter">
-<div><h3>怎样得到诊断文件</h3><ol><li>打开 Super Agent 的“模型设置”。</li><li>点“查看诊断”。如有问题标记，可先点“只看附近”。</li><li>查看“完整预览”，点“导出诊断”或“导出片段”。</li></ol></div>
+<div><h3>怎样得到诊断文件</h3><ol><li>打开“设置 → 数据与诊断”。</li><li>点“查看诊断”。如有问题标记，可先点“只看附近”。</li><li>查看“完整预览”，点“导出诊断”或“导出片段”。</li></ol></div>
 <div><h3>分享前先看摘要</h3><p>只保留预设的事件分类、计数、状态分组和数值汇总，不展示原时间、文件名、任务标识、模型地址或消息。可先预览将要导出的 Markdown。</p><p class="hint">只选择本应用的诊断文件。已导出的原始文件仍在磁盘上。外发任何材料前请按公司规定复核。</p></div>
 </div></section>
 <div hidden id="display">
@@ -75,7 +75,7 @@ const faults={
  fatal:['本机服务错误','检查重开后的任务与文件，再决定是否继续。'],
  gateway_cancel:['网关请求取消或超时','先核对是否主动停止、设置超时及服务负载。'],
  model_retry:['模型重试','对照限流、网关连接和服务情况。'],
- task_issue:['任务需要处理','可能只是等待补充。回到面板查看待决定和待核实。'],
+ task_issue:['任务需要处理','可能只是等待补充。打开对应的主会话，查看待决定和待核实的记录。'],
  brief_issue:['工作小结未完成','核对材料范围、模型容量及任务是否发生变化。'],
  brief_error:['小结处理异常','在工作小结中核对已有内容，再决定是否重新询问。'],
  request_error:['某些操作未受理','取消、输入不合法或旧授权状态发生变化也可能触发。']
@@ -177,7 +177,7 @@ function memoryTree(doc,md,get){
 let generation=0
 function show(doc,demo=false){
  reset()
- if(!doc||!Array.isArray(doc.entries)||doc.entries.length>2400||typeof doc.version!=='string'||!/^0\.[567]\.\d{1,3}$/.test(doc.version)||doc.platform!=='win32'||doc.arch!=='x64')throw Error('format')
+ if(!doc||!Array.isArray(doc.entries)||doc.entries.length>2400||typeof doc.version!=='string'||!/^0\.[5-8]\.\d{1,3}$/.test(doc.version)||doc.platform!=='win32'||doc.arch!=='x64')throw Error('format')
  if(doc.samples!==undefined&&(!Array.isArray(doc.samples)||doc.samples.length>1440)||doc.markers!==undefined&&(!Array.isArray(doc.markers)||doc.markers.length>64))throw Error('samples')
  const events=doc.entries.filter(e=>e&&typeof e==='object'&&known.has(e.event))
  if(!events.length&&!doc.samples?.some(goodSample)&&!doc.markers?.some(x=>x&&validTime(x.time)))throw Error('empty')
@@ -255,11 +255,11 @@ $('file').onchange=async()=>{
   show(JSON.parse(input.replace(/^\uFEFF/,'')))
  }catch{
   if(t!==generation)return
-  reset();$('msg').className='error';$('msg').textContent='请使用 0.5.x、0.6.x 或 0.7.x 导出的 Windows x64 诊断 JSON，最大 2 MiB，最多 2400 条。请勿选择业务文件。'
+  reset();$('msg').className='error';$('msg').textContent='请使用 0.5.x 至 0.8.x 导出的 Windows x64 诊断 JSON，最大 2 MiB，最多 2400 条。请勿选择业务文件。'
  }
 }
 $('reset').onclick=()=>{generation++;reset()}
-$('sample').onclick=()=>{generation++;show({version:'0.7.0',platform:'win32',arch:'x64',entries:[{event:'app_start'},{event:'chat_ready',ms:5820},{event:'task_start',queueMs:710},{event:'task_done',ms:2250},{event:'chat_activity',active:2,rss:351272960},{event:'gateway_error',status:429},{event:'quota_switch'},{event:'quota_exhausted'},{event:'model_retry'},{event:'gateway_ok',ms:1050},{event:'model_headers',ms:593},{event:'first_chunk',ms:725},{event:'voice_total',ms:4850},{event:'voice_recognition',ms:89},{event:'desktop_uncertain'}],sampleUnit:'MiB',samples:Array.from({length:30},(_,i)=>{const web=360+Math.round(145*(1+Math.sin(i*.35))+i*6);return {processes:12,measured:12,complete:true,ws:385+web+(i>12&&i<21?332:0),web,engine:295,service:50,window:35,desktop:i>12&&i<21?332:0,other:5,commit:572+web+(i>12&&i<21?352:0),available:2600-web,total:16384,time:new Date((1+i)*5000).toISOString()}}),markers:[{time:new Date(75000).toISOString()}],clip:{at:new Date(75000).toISOString(),exportedThrough:new Date(195000).toISOString()}},true)}
+$('sample').onclick=()=>{generation++;show({version:'0.8.0',platform:'win32',arch:'x64',entries:[{event:'app_start'},{event:'chat_ready',ms:5820},{event:'task_start',queueMs:710},{event:'task_done',ms:2250},{event:'chat_activity',active:2,rss:351272960},{event:'gateway_error',status:429},{event:'quota_switch'},{event:'quota_exhausted'},{event:'model_retry'},{event:'gateway_ok',ms:1050},{event:'model_headers',ms:593},{event:'first_chunk',ms:725},{event:'voice_total',ms:4850},{event:'voice_recognition',ms:89},{event:'desktop_uncertain'}],sampleUnit:'MiB',samples:Array.from({length:30},(_,i)=>{const web=360+Math.round(145*(1+Math.sin(i*.35))+i*6);return {processes:12,measured:12,complete:true,ws:385+web+(i>12&&i<21?332:0),web,engine:295,service:50,window:35,desktop:i>12&&i<21?332:0,other:5,commit:572+web+(i>12&&i<21?352:0),available:2600-web,total:16384,time:new Date((1+i)*5000).toISOString()}}),markers:[{time:new Date(75000).toISOString()}],clip:{at:new Date(75000).toISOString(),exportedThrough:new Date(195000).toISOString()}},true)}
 $('save').onclick=()=>{
  if(!$('plain').value)return
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+$('plain').value],{type:'text/markdown;charset=utf-8'}));a.download='SuperAgent-诊断摘要.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)

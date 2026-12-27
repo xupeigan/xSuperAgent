@@ -68,7 +68,7 @@ export function apply(ctx){
  process.on('message',handle)
  const request=(input,exec)=>new Promise(resolve=>{
   const id=uuid()
-  const timer=setTimeout(()=>finish('面板暂时没有响应，请从窗口上方打开 Super Agent。'),15000)
+  const timer=setTimeout(()=>finish('暂时没有响应，请在左侧 Super Agent 中重试。'),15000)
   function finish(text){clearTimeout(timer);pending.delete(id);resolve(String(text))}
   pending.set(id,finish)
   send({op:'panel-tool',id,input,session:String(exec?.agent?.session?.id||'')})
@@ -76,11 +76,11 @@ export function apply(ctx){
  ctx.tools.register(defineTool({
   name:'super_agent',
   host:'independent',
-  description:'Delegate work through the local Super Agent panel. Use preview when the user asks to split or delegate multiple items. Keep the full instructions, use one task per line. This only creates a proposed batch, never authorizes work. Use progress for status and propose_change for scoped changes. Do not send credentials. 用户要求批量委派、交办、跟进一批任务，或者查询此前委派的进度时请用此工具。只有在面板确认后才开始。用户明确要求桌面助手看屏、操作窗口、点击、填写时用 desktop_preview 传递需求草稿。desktop_status 仅查本会话的桌面进度。不能通过此工具开麦、获取截图、执行动作或代替用户授权。',
+  description:'Coordinate any goal from the current conversation. Use preview for delegated work, even a single open-ended request. A file is source material, not a mandatory list. Include goal and, only for distinct subtasks, one item per line. This only creates a proposed batch, never authorizes work. Use progress for status and propose_change for scoped changes. Do not send credentials. 用户要求委派、交办、调整或跟进工作时请用此工具。单项工作只需 goal。必须由用户在委派预览中核对授权后才开始。用户明确要求桌面助手看屏、操作窗口、点击、填写时用 desktop_preview 传递需求草稿。desktop_status 仅查本会话的桌面进度。不能通过此工具开麦、获取截图、执行动作或代替用户授权。',
   parameters:{
    action:{type:'string',required:true,enum:['preview','progress','propose_change','list','desktop_preview','desktop_status'],description:'preview 预览，progress 查进度与结论，list 列出当前会话的委派批次，propose_change 提议调整，desktop_preview 提交桌面草稿，desktop_status 查桌面进度'},
    goal:{type:'string',description:'用户原始的工作目标、验收要求，或需要调整的指令。'},
-   lines:{type:'string',description:'可独立委派的任务，一行一项。保留来源编号。不要编造不在需求中的事项。'},
+   lines:{type:'string',description:'可选。仅当目标需要拆分时传入，一行一项。保留来源编号。不要编造不在需求中的事项。'},
    items:{type:'string',description:'progress 可指定要查询的任务序号，例如 5,9 或 51-100。一次不超过 50 项。'},
    batch:{type:'string',description:'Optional batch ID shown by this tool.'}
   },

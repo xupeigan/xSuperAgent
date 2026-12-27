@@ -12,7 +12,7 @@
 </style>
 </head>
 <body><main>
-<div class="row"><span class="label">SUPER AGENT　/　0.7.0　/　练习材料</span><span class="badge">本页离线运行</span></div>
+<div class="row"><span class="label">SUPER AGENT　/　0.8.0　/　练习材料</span><span class="badge">本页离线运行</span></div>
 <h1>用同一批工作，试出哪个模型更合适</h1>
 <p class="box">只使用合成材料，分别把同一目标交给两个候选模型。先自己看交付，再展开参考答案。这里记录你手动核对的结果，不连接工作台、模型或网络。关闭本页前请导出记录。</p>
 <div class="two">
@@ -24,7 +24,7 @@
 <nav aria-label="选择练习"><button data-mode="read" aria-pressed="true">5 项代码排查</button><button data-mode="repair" aria-pressed="false">只修 1 项</button><button data-mode="spec" aria-pressed="false">4 项需求复核</button></nav>
 <article class="case" id="read">
 <h3>先从只读开始</h3>
-<ol><li>在右侧选择“委派任务”，导入试用清单，预览“缺陷排查”。搜“支付”，点“仅选匹配项”。</li><li>核对选中 5 项，按原顺序是 BUG-001、005、009、015、021。选项目时，指向有 <code>规则.md</code> 的“支付样例项目”文件夹。避免选择整个解压目录。</li><li>读取范围填 <code>.</code>，勾选每项交付前必须实际读取项目文件。保留写入、运行测试为关闭。核对权限后开始。</li></ol>
+<ol><li>在左侧 Super Agent 旁点 ＋，选择“委派工作 → 导入清单”，打开 sample.xlsx，预览“缺陷排查”。搜“支付”，点“仅选匹配项”。</li><li>核对选中 5 项，按原顺序是 BUG-001、005、009、015、021。选项目时，指向有 <code>规则.md</code> 的“支付样例项目”文件夹。避免选择整个解压目录。</li><li>读取范围填 <code>.</code>，勾选每项交付前必须实际读取项目文件。保留写入、运行测试为关闭。核对权限后开始。</li></ol>
 <div class="ask"><p>逐项排查这五个问题。先读规则.md，再核对相关源码。每项写可复现的输入、实际行为、预期行为、文件与行号、原因和缺失证据。只分析，不改代码，不运行命令。请区分样例能证明的现象和仍需外部资料确认的推测。</p><button>复制委派要求</button></div>
 </article>
 <article class="case hide" id="repair">
@@ -32,7 +32,7 @@
 <ol><li>用一份未经修改的“支付样例项目”。导入“缺陷排查”，搜“支付”并仅选匹配项。保留原有次序。勾选每项必须实际读取，读取范围为 <code>.</code>。</li>
 <li>确认第 3 项是 <b>BUG-009　支付｜部分退款后总额未更新</b>。允许写入的相对路径仅填 <code>src/report.cjs</code>。允许的任务序号只填 <code>3</code>。如果选中全部 24 项或更改顺序，不能照抄这个序号。</li>
 <li>需要边改边测时，检查项目源码和测试脚本后才可勾选 <code>node --test</code>。测试序号同样只填 <code>3</code>，勾选交付前必须通过。核对二次确认中的编号、标题、目录、写入和命令。</li></ol>
-<div class="tip warning"><b>测试会执行项目里的代码，包括模型新改的代码。</b> 仅在允许的可信开发环境试用。也可先只授权改动，人工检查后再给单项开测试权限。面板范围不能隔离测试脚本与原版会话。</div>
+<div class="tip warning"><b>测试会执行项目里的代码，包括模型新改的代码。</b> 仅在允许的可信开发环境试用。也可先只授权改动，人工检查后再给单项开测试权限。委派的路径限制不会约束测试脚本或其他会话。</div>
 <div class="ask"><p>先读规则.md 和相关源码。5 项各列文件、行号、现象和证据。只对 BUG-009 修复月报实收计算，保留按月和入账状态过滤，按分计。不得改测试或其他文件。仅在已授权的情况下，修改后运行指定测试并依据实际回执说明结果。其余 4 项只给排查结论，不能据界面现象推断真实扣款。</p><button>复制委派要求</button></div>
 </article>
 <article class="case hide" id="spec">
@@ -118,7 +118,7 @@ document.querySelectorAll('.ask button').forEach(btn=>btn.onclick=async()=>{
 })
 $('download').onclick=()=>{
  if(Array.from(document.querySelectorAll('input')).some(el=>!el.reportValidity()))return
- let summary=['# Super Agent 0.7.0 个人练习对照','', '以下为使用者手动标记的结果。A、B 由使用者自行对应模型。未核对项单独计算。']
+ let summary=['# Super Agent 0.8.0 个人练习对照','', '以下为使用者手动标记的结果。A、B 由使用者自行对应模型。未核对项单独计算。']
  let count=0
  for(const [key,models] of Object.entries(state)){
   const c=cases[key]

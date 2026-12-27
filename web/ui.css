@@ -37,7 +37,8 @@ body.drag:after{content:'松开以导入清单';background:#edf3fff9;color:var(-
 @media(max-width:480px){:root{--pad:15px}.hero-art{width:74px}.hero h1{font-size:20px}.hero p{font-size:12px}#bar{padding-right:9px;gap:4px}.toolbar{gap:6px}.button{padding:6px 10px}.box,.guide{padding:12px}.editor{padding:9px}.editor .tail .small{padding:4px;font-size:12px}.switch button{padding:5px 9px}.grid{gap:9px}.hide-xs{display:none}.kpi>div{padding:0 4px}.pill{padding:2px 5px}}
 @media(max-width:370px){.hero-art{display:none}.grid{grid-template-columns:1fr}.switch button{padding:4px 7px}.tail .small{gap:2px}.guide .round{display:none}}
 @media(min-width:760px){:root{--pad:32px}.page{padding-top:28px}.hero h1{font-size:26px}.preview{max-height:53vh}.editor textarea{min-height:115px}.taskgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}.hero-art{width:119px;height:75px}}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191c22;--ink:#eef2fb;--sub:#b6c0d2;--weak:#a0adc0;--soft:#23272f;--hover:#292e38;--rule:#353a45;--tint:#222f4c;--blue:#356cf2;--blue2:#95b7ff;--green:#68d3b4;--good:#17362f;--warn:#392e22;--gold:#f1bb75;--red:#ff9e9e;--bad:#442628;--shade:none}input,textarea,select,.editor,.empty,.message.answer,.message.consensus,.actionbar,.drop{border-color:#41495b}.round.discuss{background:#342a4d;color:#c7b5ff}.hero-art{opacity:.84}}
+@media(prefers-color-scheme:dark){html:not([data-theme]){color-scheme:dark;--bg:#191c22;--ink:#eef2fb;--sub:#b6c0d2;--weak:#a0adc0;--soft:#23272f;--hover:#292e38;--rule:#353a45;--tint:#222f4c;--blue:#356cf2;--blue2:#95b7ff;--green:#68d3b4;--good:#17362f;--warn:#392e22;--gold:#f1bb75;--red:#ff9e9e;--bad:#442628;--shade:none}html:not([data-theme]) input,html:not([data-theme]) textarea,html:not([data-theme]) select,html:not([data-theme]) .editor,html:not([data-theme]) .empty,html:not([data-theme]) .message.answer,html:not([data-theme]) .message.consensus,html:not([data-theme]) .actionbar,html:not([data-theme]) .drop{border-color:#41495b}html:not([data-theme]) .round.discuss{background:#342a4d;color:#c7b5ff}html:not([data-theme]) .hero-art{opacity:.84}}
+html[data-theme=dark]{color-scheme:dark;--bg:#191c22;--ink:#eef2fb;--sub:#b6c0d2;--weak:#a0adc0;--soft:#23272f;--hover:#292e38;--rule:#353a45;--tint:#222f4c;--blue:#356cf2;--blue2:#95b7ff;--green:#68d3b4;--good:#17362f;--warn:#392e22;--gold:#f1bb75;--red:#ff9e9e;--bad:#442628;--shade:none}html[data-theme=dark] input,html[data-theme=dark] textarea,html[data-theme=dark] select,html[data-theme=dark] .editor,html[data-theme=dark] .empty,html[data-theme=dark] .message.answer,html[data-theme=dark] .message.consensus,html[data-theme=dark] .actionbar,html[data-theme=dark] .drop{border-color:#41495b}html[data-theme=dark] .round.discuss{background:#342a4d;color:#c7b5ff}html[data-theme=dark] .hero-art{opacity:.84}
 .desk-call{width:100%;text-align:left;justify-content:flex-start;padding:12px;margin-bottom:17px;border-radius:var(--radius);background:var(--tint);gap:11px}
 .desk-call.warn{background:var(--warn)}.desk-call.warn .round{color:var(--gold);background:var(--bg)}
 .desk-call:hover{border-color:var(--rule);box-shadow:var(--shade)}
@@ -60,3 +61,19 @@ body.drag:after{content:'松开以导入清单';background:#edf3fff9;color:var(-
 .room-seat .role-focus[open] summary:before{transform:rotate(90deg)}
 .role-focus textarea{margin-top:6px}
 #reviewInfo:empty,#routeNotice:empty{display:none}
+
+/* The same controls work in a centered sheet and inside Harness settings. */
+.integrated [hidden],.integrated .d-home,.integrated .hero,.integrated.focused #recent,.integrated.focused #incoming,
+.integrated[data-view="settings"]:is(.embedded,.focused) .page>hr{display:none!important}
+.integrated .bar-title{font-size:16px}
+.integrated.embedded[data-view="settings"] #bar{height:0;visibility:hidden;overflow:hidden;border:0}
+.integrated.embedded{--pad:18px}
+.integrated.embedded .page{padding:16px var(--pad) 26px;max-width:none}
+.integrated.embedded h2{font-size:17px}
+.integrated.embedded .page section+hr+section{border-top:1px solid var(--rule);padding-top:17px}
+.integrated.embedded .page>section[hidden]+hr+section{border:0;padding-top:0}
+.integrated.embedded .page hr{display:none}
+.integrated.embedded .soft{border-radius:12px}
+.integrated.embedded kbd{font:12px/1.6 "Segoe UI",sans-serif;white-space:nowrap;padding:3px 8px;border:1px solid var(--rule);color:var(--sub);border-radius:6px}
+.integrated.focused .editor{margin-top:4px}
+.integrated.focused #goal{min-height:120px}

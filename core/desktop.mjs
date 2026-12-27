@@ -25,7 +25,8 @@ export class DesktopHub{
  constructor({store,models,driver,event,notify,counts}){
   this.store=store;this.models=models;this.driver=driver;this.event=event;this.notify=notify;this.counts=counts
   this.s=empty();this.book=new DeskLedger(store);this.epoch=0;this.rev=1;this.frame=null
-  this.dock=store.get('desktop-dock',false)===true
+  // Do not pop a floating bar over another application when the process starts.
+  this.dock=false
  }
  trim(){if(!this.voice)this.driver.releaseVoice()}
  get live(){return live.includes(this.s.stage)}
@@ -42,8 +43,9 @@ export class DesktopHub{
  publish(show=false){
   if(this.closed)return
   ++this.rev
+  if(show)this.dock=true
   this.event('desktop',{rev:this.rev,show,live:this.live,stageName:names[this.s.stage]})
-  this.notify({event:'desktop',stage:this.s.stage,dock:this.dock,label:names[this.s.stage],live:this.live,voice:this.voice,show})
+  this.notify({event:'desktop',rev:this.rev,stage:this.s.stage,dock:this.dock,label:names[this.s.stage],live:this.live,voice:this.voice,show})
   this.counts()
  }
  mark(kind,code='',required=false){
@@ -103,13 +105,13 @@ export class DesktopHub{
   check(typeof sid==='string'&&sid&&!sid.startsWith('wb-'),'请从原版会话提出桌面请求。')
   if(input.action==='desktop_status'){
    if(this.s.owner!==hash(sid))return '本会话当前未关联桌面操作。'
-   return '桌面任务 '+this.s.id.slice(0,8)+'　'+names[this.s.stage]+'，已执行 '+this.s.count+' 步。'+(this.s.receipt||'')+' 画面和回复内容仅在本机面板中显示。'
+   return '桌面任务 '+this.s.id.slice(0,8)+'　'+names[this.s.stage]+'，已执行 '+this.s.count+' 步。'+(this.s.receipt||'')+' 画面和回复内容仅在本机悬浮条中显示。'
   }
   check(input.action==='desktop_preview'&&cut(input.goal),'请提供桌面任务内容。')
   check(typeof input.goal==='string'&&input.goal.length<=3000,'桌面指令请控制在 3000 字以内。')
-  if(this.live||this.s.id||this.s.goal)return '桌面助手已有一项内容待处理。请用户在面板接管或清空，不会覆盖当前任务。'
+  if(this.live||this.s.id||this.s.goal)return '桌面助手已有一项内容待处理。请用户在悬浮条接管或清空，不会覆盖当前任务。'
   this.draft(input.goal,{owner:hash(sid),show:true})
-  return '桌面草稿 '+this.s.id.slice(0,8)+' 已传到 Super Agent。请用户核对目标并选择窗口。未读取窗口、打开麦克风或执行动作。'
+  return '桌面草稿 '+this.s.id.slice(0,8)+' 已交给桌面悬浮条。请用户核对目标。未读取窗口、打开麦克风或执行动作。'
  }
  confirmTarget(p){
   const m=this.models.get(p.id)
@@ -137,7 +139,9 @@ export class DesktopHub{
   check(this.s.stage!=='running','窗口已经收到本步请求。若需中断，请用接管。')
   if(this.voice){this.stop();return}
   const prior=cut(goal??this.s.goal,3000)
+  const newTask=['done','interrupted','error'].includes(this.s.stage)
   this.invalidate()
+  if(newTask)this.s=empty()
   if(!this.s.id)this.s.id=uuid()
   this.begin('warming',{goal:prior,answer:''})
   await this.job(async current=>{
@@ -157,17 +161,26 @@ export class DesktopHub{
  }
  async native(cmd){
   if(this.closed)return
-  if(cmd==='stop')return this.stop()
-  if(cmd==='away'){
+  if(cmd==='wake'){if(!this.dock){this.dock=true;this.publish()}return}
+  if(cmd==='dismiss'||cmd==='away'){
+   const interrupted=cmd==='away'&&this.live
+   this.dock=false
    if(this.live)this.stop()
-   else{this.driver.releaseVoice();this.publish()}
+   else this.driver.releaseVoice()
+   if(this.s.code!=='UNCERTAIN'){
+    this.invalidate(true)
+    this.s=empty()
+    if(interrupted){this.s.stage='interrupted';this.s.note='锁屏或休眠已中断桌面操作。请重新选择目标。'}
+   }else{this.s.goal='';this.s.answer=''}
+   this.publish()
    return
   }
+  if(cmd==='stop')return this.stop()
   if(cmd==='peek'){
    if(this.dock)this.notify({event:'deskPeek',text:this.s.stage==='done'&&this.s.answer?this.s.answer:this.s.goal})
    return
   }
-  if(cmd==='dock')return this.handle({cmd,enabled:!this.dock})
+  if(cmd==='dock')return this.native(this.dock?'dismiss':'wake')
   if(cmd==='voice'){
    if(this.s.stage==='running'){this.stop();return}
    if(!this.dock)this.publish(true)
@@ -182,7 +195,7 @@ export class DesktopHub{
   if(cmd==='stop'){this.stop();return true}
   if(cmd==='dock'){
    check(typeof p.enabled==='boolean','请选择悬浮条状态。')
-   this.store.set('desktop-dock',p.enabled);this.dock=p.enabled;this.publish();return true
+   return this.native(p.enabled?'wake':'dismiss').then(()=>true)
   }
   check(p.rev===this.rev,'桌面状态已更新，请核对新画面。','STALE')
   if(this.s.expires&&this.s.expires<=now()){this.stop('expired');throw new UserError('本步已过期，请重新预览。','EXPIRED')}
@@ -204,7 +217,7 @@ export class DesktopHub{
   if(['draft','revise'].includes(cmd)){
    check(s.stage!=='running','请先核对本步动作。')
    check(typeof p.goal==='string'&&p.goal.length<=3000,'请将指令控制在 3000 字内。')
-   this.draft(p.goal,{revision:!!s.id&&cmd==='revise'})
+   this.draft(p.goal,{revision:!!s.id&&cmd==='revise'&&!['done','interrupted','error'].includes(s.stage)})
    return true
   }
   if(cmd==='probe'){
@@ -307,7 +320,7 @@ export class DesktopHub{
    }else{
     check(!s.practice,'练习表仅限本机点选。','LOCAL_ONLY')
     this.confirmTarget(p)
-    check(p.mode==='read'||p.mode==='assist','请选择使用方式。')
+    check(['read','guide','assist'].includes(p.mode),'请选择使用方式。')
     if(after)check(this.grant===p.grant&&s.model===p.id&&s.mode===p.mode&&s.mode==='assist','复核时请使用同一模型和范围。')
     this.grant=p.grant;s.model=p.id;s.mode=p.mode
    }
@@ -327,10 +340,16 @@ export class DesktopHub{
     current()
     if(!manual)this.store.set('desktop-vision',this.grant)
     if(plan.action.kind==='answer'){
-     this.mark(s.mode==='read'?'read':'done');this.invalidate()
-     this.begin('done',{answer:cut(plan.action.text,12000),note:'模型已回复。本机没有待执行的动作。'})
+     let spot=null
+     if(s.mode==='guide'&&plan.action.point){
+      spot=await this.driver.request('spot',{token,point:plan.action.point})
+      current()
+     }
+     this.mark(s.mode!=='assist'?'read':'done');this.invalidate()
+     this.begin('done',{answer:cut(plan.action.text,12000),note:spot?'已在目标窗口指示位置，未执行点击。':'模型已回复。本机没有待执行的动作。'})
+     if(spot&&this.dock)this.notify({event:'deskSpot',...spot,rev:this.rev})
     }else{
-     check(s.mode!=='read'&&!!plan.approval&&Object.hasOwn(actionName,plan.action.kind),'无法识别这一步。','ACTION')
+     check(['manual','assist'].includes(s.mode)&&!!plan.approval&&Object.hasOwn(actionName,plan.action.kind),'无法识别这一步。','ACTION')
      this.approval=plan.approval;s.action=plan.action
      this.mark('approval')
      this.begin('approval',{note:'请核对位置和内容，每次确认只执行图示这一步。'},80000)

@@ -95,10 +95,8 @@ namespace PersonalHarness {
   }
  }
  internal partial class Window {
-  Button issue=new Button();
-  System.Windows.Forms.Timer sampler=new System.Windows.Forms.Timer(),notes=new System.Windows.Forms.Timer();
-  ToolTip hints=new ToolTip();
-  string toast="",level="normal";
+  System.Windows.Forms.Timer sampler=new System.Windows.Forms.Timer();
+  string level="normal";
   bool recording=false,sampling=false,windowed=true,trimHistory=true;
   long frequentUntil,scheduledAt;
   bool restingHistory,lowChat,lowPanel,canHint=true;
@@ -123,18 +121,14 @@ namespace PersonalHarness {
    catch(Exception){if(!quitting)Desktop.WindowIssue("MEMORY_TARGET");}
   }
   void SetupMonitoring(){
-   Design(issue,"标记问题",false);header.Controls.Add(issue);
-   hints.SetToolTip(issue,"记录此刻的问题时间　Ctrl + Shift + M");
-   issue.Click+=delegate{MarkNow();};
    VisibleChanged+=delegate{MemoryTargets();};Resize+=delegate{MemoryTargets();};
    sampler.Interval=1000;
    sampler.Tick+=delegate{if(elapsed.ElapsedMilliseconds>=scheduledAt)CollectMemory();};
-   notes.Tick+=delegate{notes.Stop();toast="";Arrange();};
-   FormClosed+=delegate{sampler.Dispose();notes.Dispose();hints.Dispose();};
+   FormClosed+=delegate{sampler.Dispose();};
   }
   void Say(string text){
    if(quitting||IsDisposed)return;
-   toast=text;notes.Stop();notes.Interval=9500;notes.Start();Arrange();
+   TellChat(new{op="notice",message=text});
   }
   void MarkNow(){
    try{

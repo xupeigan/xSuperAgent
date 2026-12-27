@@ -107,7 +107,13 @@ export class Store{
  }
  fromSession(source,asked){
   const b=asked?this.get('link:'+source+':'+asked,null):this.get('link:'+source,null)
-  return b?this.batch(b,false):null
+  const current=b?this.batch(b,false):null
+  if(asked||!current?.archived||!this.tree)return current
+  // Keep the supervisor's implicit context in step with the visible batch.
+  // Explicit references to archived results remain readable.
+  if(!this.q('SELECT 1 FROM super_sessions WHERE sid=?').get(source))return current
+  const live=this.q('SELECT b.doc FROM super_links l JOIN batches b ON b.id=l.batch WHERE l.sid=? AND b.archived=0 ORDER BY b.updated DESC LIMIT 1').get(source)
+  return live?doc(live):null
  }
  batch(id,required=true){const b=doc(this.q('SELECT doc FROM batches WHERE id=?').get(id));if(required)check(b,'找不到这批任务。');return b}
  task(id){const t=doc(this.q('SELECT doc FROM tasks WHERE id=?').get(id));check(t,'找不到这项任务。');return t}
@@ -211,6 +217,7 @@ export class Store{
    }
    const plan={planId:id,planStamp:stamp,requestId,goal:cut(input.goal,12000),title:oneLine(input.title||input.goal,65),rows,
     model:cut(input.model,60),reviewer:cut(input.reviewer,60),mode:input.mode==='discuss'?'discuss':'work',rounds:clamp(input.rounds,1,3,1)}
+   if(old?.parentSid||input.parentSid)plan.parentSid=this.tree.parent(old?.parentSid||input.parentSid).sid
    if(plan.mode==='discuss'&&input.room)plan.room=roomSpec(input.room)
    const card={id,stamp,title:plan.title,n:rows.filter(r=>r.use).length,updated:now(),linked:!!requestId}
    this.set('draft:'+id,plan);this.set('draft-index',[card,...index.filter(t=>t.id!==id)])
@@ -225,12 +232,16 @@ export class Store{
   if(reopen&&old.requestId)this.q('UPDATE inbox SET open=1 WHERE id=?').run(old.requestId)
   return true
  }
- create(b,tasks,requestId,source,once,planId,planStamp){
+ create(b,tasks,requestId,source,once,planId,planStamp,parentSid){
   this.tx(()=>{
    if(planId){
     const plan=this.openPlan(planId)
     this.retirePlan(planId,planStamp)
     requestId=null
+    if(plan.parentSid){
+     check(!parentSid||parentSid===plan.parentSid,'草稿属于另一主会话，请重新打开。')
+     parentSid=plan.parentSid
+    }
     if(plan.requestId){
      source=this.q('SELECT source FROM inbox WHERE id=? AND open=0').get(plan.requestId)?.source
      check(source,'未找到关联会话。')
@@ -247,6 +258,13 @@ export class Store{
     this.set('accepted:'+once,b.id)
    }
    if(source){this.set('link:'+source,b.id);this.set('link:'+source+':'+b.id,b.id)}
+   if(this.tree){
+    const linked=source&&this.q('SELECT sid FROM super_sessions WHERE sid=?').get(source)
+    if(linked||parentSid){
+     check(!source||source===parentSid||!parentSid,'请在发起委派的会话中核对。')
+     this.tree.attach(linked?.sid||parentSid,b)
+    }
+   }
    this.line(b.id,null,'grant','已确认本批任务与授权',b.goal+'\n\n'+JSON.stringify({policy:b.policy,model:b.modelLabel,reviewer:b.reviewLabel,room:b.room,auditor:b.auditorLabel,auditFor:b.auditFor,autoBrief:b.autoBrief},null,2))
    for(const task of tasks)this.putTask(task)
   })
@@ -279,7 +297,7 @@ export class Store{
  render(id,format='md'){
   const b=this.batch(id),rows=format==='progress'?this.cards(id):this.items(id),counts=this.counts(id)
   if(format==='csv'){
-   const lines=[['序号','来源','原始编号','任务','指令','状态','核验依据','实际读取范围','复核','摘要','当前结论','备注'],...rows.map(t=>[t.n,t.source,t.ref,t.title,t.goal||b.goal,states[t.state],t.proof||'',(t.sources||[]).map(x=>x.path+' L'+x.start+'–'+x.end).join(' / '),t.reviewNote||'',t.summary,t.state==='done'?this.lastResult(t):'',t.note])]
+   const lines=[['序号','来源','原始编号','任务','指令','状态','核验依据','实际读取范围','复核','摘要','当前结论','备注'],...rows.map(t=>[t.n,t.source,t.ref,t.title,t.goal||b.goal,states[t.state],t.proof||'',(t.sources||[]).map(x=>x.path+' '+(x.location||'L')+x.start+'–'+x.end).join(' / '),t.reviewNote||'',t.summary,t.state==='done'?this.lastResult(t):'',t.note])]
    return '\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
   }
   const roll=ledger(this,b,rows)
@@ -305,7 +323,7 @@ export class Store{
   if(format!=='progress'){
    for(const t of rows){
     result.push('','## '+t.n+'　'+esc(t.title),'','### 工作要求','',esc(t.goal||b.goal),'',esc(t.body))
-    for(const x of t.sources||[])result.push('','- 实际读取　'+esc(x.path)+'　L'+x.start+'–'+x.end+'　读取时版本 '+x.digest.slice(0,16))
+    for(const x of t.sources||[])result.push('','- 实际读取　'+esc(x.path)+'　'+esc(x.location||'L')+x.start+'–'+x.end+'　读取时版本 '+x.digest.slice(0,16))
     const all=this.q('SELECT kind,label,body,stamp FROM timeline WHERE task=? AND batch=? ORDER BY seq').all(t.id,id)
     for(const m of all){
      if(!['answer','consensus','opinion','tool','request','failure','scope','note','decision','partial','audit','candidate','checkpoint'].includes(m.kind))continue

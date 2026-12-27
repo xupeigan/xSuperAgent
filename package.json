@@ -1,6 +1,6 @@
 {
   "name": "xsuperagent",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "private": true,
   "description": "Windows workbench for delegated tasks, multi-model reviews and on-device dictation.",

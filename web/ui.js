@@ -47,15 +47,17 @@ async function call(op,payload={},options={}){
  return x.value
 }
 function header(title='',back='home'){
+ if(UI.unified)return surfaceHeader(title,back)
  $('#bar').innerHTML=title?`${ib(back,'返回','back')}<div class="bar-title fill truncate">${esc(title)}</div>${ib('home','委派首页','layers')}${ib('settings','模型与设置','tune')}${windowButtons()}`:`<button data-go="home" class="brand"><img src="/app.svg" alt="">Super Agent</button><span class="statusdot ${UI.boot.ready?'good':'busy'}" title="${UI.boot.ready?'引擎已连接':'引擎加载中'}"></span><div class="fill"></div>${ib('help','使用说明','help')}${ib('settings','模型与设置','tune')}${windowButtons()}`
 }
-function windowButtons(){return native?ib('wide',UI.wide?'回到侧栏':'展开面板',UI.wide?'collapse':'expand')+ib('collapse','收起面板','close'):''}
+function windowButtons(){return native?ib('wide',UI.wide?'还原窗口':'放大窗口',UI.wide?'collapse':'expand')+ib('collapse','关闭','close'):''}
 function render(keep=false){
  const y=$('#body').scrollTop
  views[UI.view]?.()
+ if(UI.unified)decorateSurface()
  $('#body').scrollTop=keep?y:0
 }
-function nav(view,keep=false){if(UI.view==='desktop'&&view!=='desktop')leaveDesk();UI.view=view;UI.seed++;render(keep)}
+function nav(view,keep=false){UI.view=view;UI.seed++;render(keep)}
 function modal(title,body,{ok='确认',cancel='取消',danger=false,collect,focus,init}={}){
  const d=$('#dialog'),f=$('#modal')
  clearTimeout(toastId);$('#toast').hidden=true
@@ -105,12 +107,12 @@ function busy(button,on,txt='处理中…'){
 on.dialogCancel=()=>$('#dialog').close()
 on.wide=()=>host('wide')
 on.collapse=()=>host('collapse')
-on.help=()=>modal('怎样委派工作',`<p>普通问答、文件编辑和会话切换仍在原版窗口中完成。面板的授权只控制委派任务。</p>
-<p><b>从对话发起</b><br>在原版聊天里说“用 Super Agent 将以下内容分项处理”。支持工具的模型可以生成委派预览。若模型没有调用工具，也可直接在面板粘贴。</p>
+on.help=()=>modal('怎样委派工作',`<p>普通问答、文件编辑和会话切换仍在原版窗口中完成。每批授权只控制对应委派。</p>
+<p><b>从对话发起</b><br>在原版聊天里说“用 Super Agent 将以下内容分项处理”。支持工具的模型可以生成委派预览。若模型没有调用工具，也可点“委派工作”直接描述目标。</p>
 <p><b>从清单发起</b><br>说明完成标准，导入 Excel、CSV 或粘贴清单。预览中只勾选要执行的项，再指定授权范围。</p>
 <p><b>随时调整</b><br>可以只暂停某一项、改变要求、追加资料或发起独立复核。工作进度自动写入个人目录。</p>
 <p><b>多项一起跟进</b><br>勾选需要同一说明的等待项，点“统一补充”。项目变化后，用“核对文件依据”选出需要复查的条目。两项操作都先显示范围。</p>
-<p class="hint">设置中可添加模型、调整并发和导出诊断。Ctrl + Shift + J 展开或收起面板。Ctrl + Enter 预览当前委派。</p>`,{ok:'明白了',cancel:''})
+<p class="hint">设置中可添加模型、调整并发和导出诊断。Ctrl + Shift + J 打开或关闭委派记录。Ctrl + Enter 预览当前委派。</p>`,{ok:'明白了',cancel:''})
 on.showFile=(_,button)=>host('reveal',{file:button.dataset.file})
 on.copy=async id=>copy(document.getElementById(id)?.innerText||'')
 on.saveMarkdown=()=>exportReport('md')
@@ -133,6 +135,7 @@ for(const type of ['input','change','keydown']){
 }
 if(native)native.addEventListener('message',e=>{
  const p=e.data
+ if(p.op==='theme'&&['dark','light'].includes(p.value))document.documentElement.dataset.theme=p.value
  if(p.op==='folder'){
   const element=$('#projectRoot')
   if(element){element.value=p.value;element.dispatchEvent(new Event('input',{bubbles:true}));element.dispatchEvent(new Event('change',{bubbles:true}))}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
-<title>xSuperAgent · 个人工作台使用指南</title>
+<title>xSuperAgent · 使用指南</title>
 <style>
 :root{--ink:#142341;--body:#435575;--blue:#224fcc;--pale:#edf3ff;--border:#dbe4f2;--green:#006a54}
 *{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:var(--body);font:16px/1.76 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
@@ -19,9 +19,12 @@ dialog{border:1px solid var(--border);border-radius:18px;padding:14px;max-width:
 @media(max-width:840px){.story{grid-template-columns:1fr}.visual{padding:24px}.shot img{max-height:550px}.links{gap:12px}header{gap:12px;flex-wrap:wrap;padding:18px 0}nav a{padding:8px 11px}.brand{font-size:19px}.wide{padding:18px}.dual{grid-template-columns:1fr;gap:0}.copy{padding:27px}.links{font-size:13px}.mid{padding:0 25px 22px}.next .cta{font-size:14px}footer{display:block}footer a{display:block;margin-top:8px}}
 @media(max-width:460px){.copy{padding:23px 19px}.visual{padding:20px 14px}h2{font-size:17px}.links{flex-wrap:wrap}.layer b{font-size:14px}.layer{padding:12px 5px;font-size:13px}.arch{padding:12px}.lead{font-size:16px}li{padding-left:35px}.next{align-items:flex-start}.switch button{padding:7px 12px}}
 @media print{nav,.next,.links,.switch,dialog,footer{display:none!important}article[hidden],article{display:block;break-after:page;border:none}main{width:100%}.story{display:grid;grid-template-columns:1.2fr 1fr}.visual,.copy{padding:12px}.shot img{max-height:530px}body{font-size:14px;background:white}.lead{font-size:15px}}
-#desktop .switch{max-width:100%;flex-wrap:wrap;justify-content:center}#desktop .switch button{padding:7px 11px}
-#desktop .copy{padding-block:34px}#desktop a{font-weight:650}#desktop .visual{padding-inline:4%}
-@media(max-width:460px){#desktop .switch button{padding:6px 7px}}
+.visual{min-width:0;padding-inline:clamp(12px,2vw,30px)}.copy{min-width:0}
+.visual .switch{max-width:100%;flex-wrap:wrap;justify-content:center}
+.switch button{padding-inline:12px}.links{flex-wrap:wrap}.shot{max-inline-size:100%}
+#language{font:inherit;color:var(--blue);border:1px solid var(--border);border-radius:8px;background:white;padding:5px 12px;cursor:pointer}
+@media(min-width:1010px){:is(#start,#tasks,#chat) .story{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}}
+@media(max-width:460px){.links{gap:10px}.switch button{padding:7px}.next{flex-wrap:wrap}}
 </style></head>
 <body><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
 <defs><linearGradient id="g" x1="5" y1="0" x2="44" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#588bff"/><stop offset="1" stop-color="#204fe8"/></linearGradient></defs>
@@ -31,88 +34,100 @@ dialog{border:1px solid var(--border);border-radius:18px;padding:14px;max-width:
 <path d="m12 32 11 6a2 2 0 0 0 2 0l11-6" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
 <path d="M36 6q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="white"/>
 </svg>
- Super Agent <span class="release">0.7.0</span></div><div class="links"><a href="../examples/sample.xlsx" download>下载练习表</a><a href="../examples/practice.html">模型对照练习</a><a href="diagnostics.html">诊断解读</a></div></header>
-<nav aria-label="指南章节"></nav><main>
-<article id="start" data-name="开始使用"><div class="story"><section class="copy">
-<div class="label">个人工作台　/　WINDOWS x64</div><h1>一份清单，交办一批工作</h1>
-<p class="lead">左边继续用 DeepSeek Harness 聊天。右边的 Super Agent 能逐项办理、记录进度，把需要你判断的问题集中起来。</p>
-<ol><li><h2>解压后双击 SuperAgent.exe</h2><p>第一次打开会在本机释放组件。读完原版说明后，用 <kbd>Ctrl + Shift + J</kbd> 打开或收起面板。</p></li>
-<li><h2>先试 6 条离线样例</h2><p>在右侧点“离线演示”。试试暂停、继续和“进度文件”。用过模型后，演示入口移到“模型与设置”。</p></li>
-<li><h2>导入 24 条模拟缺陷</h2><p>把随包的“sample.xlsx”拖到面板，写清完成标准，再点“预览”。保留第一行为列名，25 行就会变成 24 项任务。按“支付”筛选可先试 5 项。</p></li></ol>
-<div class="note">不接模型也能预览清单、调整顺序、保存草稿。想试桌面操作，可直接打开<a href="#desktop">三行练习</a>。</div>
-<details><summary>从旧版本更新</summary><p>退出旧版窗口和托盘，备份旧 EXE 与 <code>%LOCALAPPDATA%\PersonalHarness</code>，再覆盖 EXE。新窗口恢复后，检查任务、会话和模型。若要回退，旧程序应配合完整旧备份。</p></details>
-<details><summary>首次打开需要什么</summary><p>Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime、系统允许的 PowerShell 以及可写的个人目录。程序未签名，若公司限制运行，请按内部流程申请准入。无需另装 Node 或 DeepSeek Harness。</p></details>
-</section><figure class="visual"><div class="switch"><button data-show="home" aria-pressed="true">导入清单</button><button data-show="preview" aria-pressed="false">对应列名</button></div><button class="shot" data-key="home" aria-label="放大导入清单截图" ><img alt="导入清单" src="screens/import.png"></button><button class="shot" data-key="preview" aria-label="放大对应列名截图" hidden><img alt="对应列名" src="screens/columns.png"></button><figcaption>样例数据，点击图片可放大</figcaption></figure></div></article>
-<article id="models" data-name="模型与备用" hidden><div class="story"><section class="copy"><div class="label">模型与设置　/　共用模型</div><h1>接入 GLM 和 DeepSeek</h1>
-<p class="lead">按网关实际提供的接口选择协议。公司连接地址和密钥只在你自己的电脑填写。</p>
-<ol><li><h2>先测试主模型</h2><p>添加模型，填写显示名、模型 ID 和服务地址。核对生成的路径，OpenAI Chat 通常以 <code>/v1/chat/completions</code> 结尾，Anthropic Messages 以 <code>/v1/messages</code> 结尾。</p></li>
-<li><h2>确认支持工具调用</h2><p>“测试连接”会发一条简单请求。“保存并应用”会重载聊天窗口。再次进入这个模型，点“测试工具调用”，用两次请求验证工具回执。</p></li>
-<li><h2>需要时再设置备用</h2><p>在“额度用尽后自动切换”中选“设置备用”。核对目标并明确同意后保存。备用需要足够的上下文、输出能力及兼容的推理设置。</p></li></ol>
-<div class="tip">两边必须都能接收本次工作材料。备用服务会收到相关对话、工具结果和可能涉及的项目内容。模型各自使用自己的凭据。</div>
-<details><summary>什么情况会自动切换</summary><p>仅当明确提示余额或额度耗尽、且尚未开始输出。每次请求最多切换一次，之后约五分钟优先走备用，再试主模型。支持两种协议之间切换。认证错误、普通限流、超时、断流不会触发切换。测试连接和工具探测不走自动切换。</p></details>
-</section><figure class="visual"><button class="shot" data-key="route" aria-label="放大设置备用截图" ><img alt="设置备用" src="screens/fallback.png"></button><figcaption>图中为本机模拟接口，请使用获准的公司地址</figcaption></figure></div></article>
-<article id="tasks" data-name="批量委派" hidden><div class="story"><section class="copy">
-<div class="label">从预览到复核　/　按批授权</div><h1>先定完成标准，再交付</h1>
-<p class="lead">你决定要分析到哪一步、能改哪些文件、哪几项要跑测试。模型能生成计划，启动前由你核对。</p>
-<div class="note"><b>可以这样写</b><br>逐条核对复现条件、已知证据和还缺少的材料。按问题类型汇总，标注编号。仅分析，先不改代码。</div>
-<ol><li><h2>分配工作</h2><p>支持 Excel、CSV、粘贴文本。复杂目标可点“拆分”请模型列计划。预览内核对已选行、顺序和前置项。</p></li>
-<li><h2>把授权限制到需要的项</h2><p>只在可信项目开放路径和测试预设。单独选出可写的序号。面板的授权不会限制原版聊天里的操作。只看材料时不选项目。</p></li>
-<li><h2>重点看待决定、待核实和证据</h2><p>可指定第 5、9 项独立复核，勾选整批自动汇总。进度会保存为 Markdown。完成后点击报告里的编号可回到原记录，继续追问或导出。</p></li></ol>
-<div class="formula">普通委派默认同时跑 2 项。切到其他会话后，任务会接着做。需要通知时，在设置里开启托盘提醒。</div>
-</section><figure class="visual"><div class="switch"><button data-show="preview" aria-pressed="true">核对委派</button><button data-show="finish" aria-pressed="false">工作小结</button></div><button class="shot" data-key="preview" aria-label="放大核对委派截图" ><img alt="核对委派" src="screens/batch.png"></button><button class="shot" data-key="finish" aria-label="放大工作小结截图" hidden><img alt="工作小结" src="screens/summary.png"></button><figcaption>编号随选择与排序改变，最终按预览确认</figcaption></figure></div></article>
-<article id="room" data-name="多席讨论" hidden><div class="story"><section class="copy">
-<div class="label">多 AI 讨论　/　对照证据</div><h1>把争议交给不同角色</h1>
-<p class="lead">常规复核可用双人模式。遇到难题，再请主分析、质疑者、验证者从不同角度核对。</p>
-<ol><li><h2>先确认议题与材料</h2><p>首页选“多 AI 讨论”。可以设置 2～6 位角色、每位的模型和关注点，共 1～3 轮。讨论只使用提供的材料，不改项目。</p></li>
-<li><h2>选自由讨论或独立作答</h2><p>自由讨论可回应同一轮前面的发言。独立作答时先各自判断，下一轮再交换意见。成员依次发言，完成一席就保存，最后由第一席汇总。</p></li>
-<li><h2>只问关键角色，或再问全体</h2><p>打开完成的单项，选追问对象。只问一席产生一次请求。全体追问包含一轮发言和汇总。需要留档时导出 Markdown。</p></li></ol>
-<div class="formula"><b>先估算调用次数</b><br>3 席 × 2 轮 ＋ 1 次汇总 ＝ 每项 7 次。可先挑有分歧的少数条目。重试、备用、追问和整批小结另计。</div>
-<details><summary>两席用了同一个模型怎么办</summary><p>即使角色名不同，结论也可能高度相关。额度切换后尤其要核对实际发言模型和证据。长观点会节选，原文可回到单项记录查看。</p></details>
-</section><figure class="visual"><div class="switch"><button data-show="room" aria-pressed="true">安排席位</button><button data-show="reply" aria-pressed="false">点名追问</button></div><button class="shot" data-key="room" aria-label="放大安排席位截图" ><img alt="安排席位" src="screens/discussion.png"></button><button class="shot" data-key="reply" aria-label="放大点名追问截图" hidden><img alt="点名追问" src="screens/follow-up.png"></button><figcaption>示例中的答复来自模拟模型</figcaption></figure></div></article>
-<article id="chat" data-name="长会话与批注" hidden><div class="copy standalone">
-<div class="label">原版聊天　/　保留草稿</div><h1>选中一句话，就地补充意见</h1>
-<p class="lead">原版已有“引用文本”。现在旁边多了“批注”。写完先看预览，点“加入草稿”，确认原有输入和引用内容后再自行发送。</p></div>
-<figure class="visual wide"><div class="switch"><button data-show="annotation" aria-pressed="true">预览批注</button><button data-show="quote" aria-pressed="false">找到入口</button></div><button class="shot" data-key="annotation" aria-label="放大预览批注截图" ><img alt="预览批注" src="screens/quote.png"></button><button class="shot" data-key="quote" aria-label="放大找到入口截图" hidden><img alt="找到入口" src="screens/select.png"></button><figcaption>点击图片放大查看。输入位置发生变化时请手动复制预览。</figcaption></figure>
-<div class="mid dual"><div class="note"><b>需要一直看旧消息</b><br>停在阅读处即可。长历史优先处理附近的回复。向上滚动可继续加载。设置里可以单独关闭两个长会话选项。</div><div class="formula"><b>读完回到最新消息</b><br>较长历史在最新位置空闲一段时间后，会收起已保存的早期范围。正在生成、有草稿、选中文字或停在旧消息时会保留当前范围。</div></div></article>
-<article id="desktop" data-name="桌面助手" hidden><div class="story"><section class="copy">
-<div class="label">MINISKYDIVE　/　本地练习</div><h1>先改口，再确认写入</h1>
-<p class="lead">打开面板的“桌面助手”。这一轮只用本机的三个空白框，键盘就能试，不需要模型和麦克风。</p>
-<ol><li><h2>先说要填第二行</h2><p>输入“在第二行输入测试通过”，点“打开本地练习表”。核对红点和原文。此时还没有写入。</p></li>
-<li><h2>改到第三行</h2><p>点“改口”，把指令改成“在第三行输入测试通过”。也可以保留原句，换行补充“改到第三行”。再次打开练习表，点“预览填写”。</p></li>
-<li><h2>只确认这一步</h2><p>看到红点在第三行、内容为“测试通过”，再点“确认这一步”。检查第三行读回一致、第二行仍空白。结束本轮，关闭练习表。</p></li></ol>
-<div class="note">勾选“显示桌面悬浮条”，缩到托盘也能用。<kbd>Ctrl + Alt + J</kbd> 查看，<kbd>Ctrl + Alt + 空格</kbd> 听写一句，<kbd>Ctrl + Alt + X</kbd> 接管。已送出的动作无法撤销。</div>
-<details><summary>怎样查看工作窗口</summary><p>先用“测试模型能否看图”里的随机图检验获准的接口。选窗口后先在本机预览，拖选最小范围，确认接收地址后再发图。不能填的网页和 Excel 请手动粘贴。见 <a href="USAGE.md">接入说明</a>。</p></details>
-<details><summary>怎样从原版会话交接</summary><p>支持工具的聊天中输入“请用桌面助手查看这个窗口”。到面板选择目标，完成后可编辑文字并填入新会话草稿、转为委派或交给多 AI 讨论。选择图片接收方和执行动作都须由你确认。</p></details>
-</section><figure class="visual"><div class="switch"><button data-show="desk" aria-pressed="true">入口</button><button data-show="confirm" aria-pressed="false">确认</button><button data-show="receipt" aria-pressed="false">结果</button><button data-show="dock" aria-pressed="false">悬浮条</button></div><button class="shot" data-key="desk" aria-label="放大桌面助手入口截图" ><img alt="桌面助手入口" src="screens/home-desktop.png"></button><button class="shot" data-key="confirm" aria-label="放大桌面助手确认截图" hidden><img alt="桌面助手确认" src="screens/confirm.png"></button><button class="shot" data-key="receipt" aria-label="放大桌面助手结果截图" hidden><img alt="桌面助手结果" src="screens/result.png"></button><button class="shot" data-key="dock" aria-label="放大桌面助手悬浮条截图" hidden><img alt="桌面助手悬浮条" src="screens/dock.png"></button><figcaption>点击截图放大。练习用的空白窗口没有提交按钮。</figcaption></figure></div></article>
-<article id="health" data-name="卡顿与日志" hidden><div class="story"><section class="copy">
-<div class="label">现场记录　/　保存在本机</div><h1>卡顿时先标记，稍后再查</h1>
-<p class="lead">在工作台内按 <kbd>Ctrl + Shift + M</kbd>，或点窗口顶部“标记问题”。这一步只记录时间和事件，方便继续工作。</p>
-<ol><li><h2>保留前后现场</h2><p>约两分钟后，到“模型设置 → 查看诊断”。找到标记，点“只看附近”，再点“刷新”。提前导出时只包含当时已有的数据。</p></li>
-<li><h2>对照两次内存记录</h2><p>可看网页界面、引擎、服务、窗口及其他子进程。专用工作集显示当前驻留量，私有提交量要单独看。内存紧张时只减少新派发的后台任务。</p></li>
-<li><h2>先完整预览，再导出片段</h2><p>可用随包的诊断解读页读取 JSON，检查摘要后再决定是否分享。仅供内部排查，遵守公司数据要求。</p></li></ol>
-<div class="linkrow"><a class="cta" href="diagnostics.html">打开本机诊断解读</a></div>
-<details><summary>记录保留多久</summary><p>滚动保留最近 2,400 条技术事件、1,440 次采样和 64 个标记。空闲时约 45 秒采一次，工作时约 15 秒，标记后两分钟内约每 5 秒一次。可在设置里关闭采样，历史记录仍能查看。</p></details>
-</section><figure class="visual"><button class="shot" data-key="diagnostics" aria-label="放大诊断片段截图" ><img alt="诊断片段" src="screens/diagnostics.png"></button><figcaption>图中为模拟采样，实际以本机诊断为准</figcaption></figure></div></article>
-<article id="upgrade" data-name="跟随上游" hidden><div class="story"><section class="copy">
-<div class="label">长期迭代　/　模块边界</div><h1>自己改业务，上游更新单独验证</h1>
-<p class="lead">你使用的是一个独立窗口。聊天、运行引擎来自 DeepSeek Harness。桌面助手、委派流程、讨论、授权和进度由这套工作台维护。</p>
-<ol><li><h2>新增自己的功能</h2><p>调整任务表、讨论角色、项目规则或报告格式，通常从 <code>web</code> 和 <code>core</code> 开始。工作台能通过接口换成模拟引擎做单独测试。</p></li>
-<li><h2>评估新的 DeepSeek 版本</h2><p>先在独立目录准备三个同版本的依赖。检测扩展接口、草稿和工具，再用合成长会话验证恢复、追问和实际窗口。上游改动较大时需继续适配。</p></li>
-<li><h2>升级时保留个人记录</h2><p>日常使用只更换验证过的新 EXE。先退出托盘并备份完整个人目录。开发者可在“BUILD.md”找到命令和检查入口。</p></li></ol>
-<div class="note">正式包内置 DeepSeek Harness 0.3.0-rc.4。两个新候选版只在隔离样本里演练。程序不会自行下载、替换底座。</div>
-</section><aside class="visual"><div class="arch" role="img" aria-label="独立 Windows 窗口中，左边是 DeepSeek 原版聊天，右边是自有面板，接入层连接原版引擎和工作台任务服务。"><div class="layers">
-<div class="layer span"><b>Windows 独立窗口</b>WebView2 · 双栏显示</div>
-<div class="layer"><b>DeepSeek 聊天</b>原版会话 · 工具</div><div class="layer ours"><b>Super Agent 面板</b>委派 · 讨论 · 进度</div></div>
-<div class="connector">↓　　界面交接与调用　　↓</div>
-<div class="layer bind"><b>DeepSeek 升级时先检查这里</b>adapters/deepseek</div>
-<div class="connector">↕　　统一的引擎接口　　↕</div>
-<div class="layers"><div class="layer"><b>DeepSeek 引擎</b>对话与原版记录</div>
-<div class="layer ours"><b>任务服务</b>调度 · 授权 · 本机库</div><div class="layer ours span"><b>桌面助手 · 单独适配</b>adapters/miniskydive　·　按需启动</div></div>
-</div><p class="legend">蓝色是接入代码，<strong>绿色是自有功能</strong>。</p></aside></div></article>
-</main><footer><span>xSuperAgent · Windows x64　·　图片来自本地合成样例　·　指南不连接模型</span><a href="USAGE.md">查看详细文字版</a></footer>
+ xSuperAgent <span class="release">0.8.0</span></div><div class="links"><a id="sheet" href="../examples/sample.xlsx" download>示例工作簿</a><a id="exercise" href="../examples/practice.html">模型对照练习</a><a id="logs" href="diagnostics.html">诊断解读</a><button type="button" id="language">English</button></div></header>
+<nav aria-label="指南章节"></nav><main></main>
+<footer><span>xSuperAgent · Windows x64</span><a id="full" href="USAGE.md">查看详细文字版</a></footer>
 <dialog id="zoom" aria-label="放大图片"><div class="top"><span></span><button type="button">关闭　Esc</button></div><img alt=""></dialog>
 <script>
 const qs=s=>document.querySelector(s),nodes=s=>Array.from(document.querySelectorAll(s))
+const data=[
+ ["start",["开始使用","Start"],["Super Agent　/　主会话","Super Agent　/　Parent chat"],["先聊目标，再决定怎么分工","Discuss the goal before splitting work"],["说出想要的结果，或用 @ 引用文件。例如“对照发布说明和需求文档，找出验收风险”。","Describe a goal or use @ to reference workspace files. Try comparing a release note with requirements to identify acceptance risks."],[["新建主会话","Create a parent chat","双击 SuperAgent.exe。在左侧的 Super Agent 旁点 ＋。可先讨论方案，每个项目各用一条主会话。","Open SuperAgent.exe. Click ＋ beside Super Agent. Use a separate parent for each project."],["只打开你想看的内容","Pick your view","点名称或进度只打开主会话。点名称左侧的小箭头才会展开或收起子会话。切换时保留各自状态。","Click a name or progress count to open its chat. Only the small arrow toggles its children. Each chat remembers its own state as you switch."],["不用密钥也能试","Try it without an API key","点“委派工作”预览一个目标。未配置模型时，可点“离线演示”体验六项固定任务。","Choose 委派工作 to preview one goal. Without a provider, choose 离线演示 for six simulated tasks."]],["点图放大，按 Esc 返回。所有图片均使用合成数据。","Click any screenshot to enlarge it. Press Esc to return. All screenshots use synthetic data."],[["home-desktop","新建主会话","Create"],["columns","展开子会话","Expand"]]],
+ ["models",["模型与备用","Models"],["更多　/　设置　/　模型","More　/　Settings　/　Models"],["让聊天和委派共用模型","Share models across chat and tasks"],["依照公司的网关协议接入 GLM 或 DeepSeek。模型名和接口类型分别填写。","Choose the protocol offered by your company’s GLM or DeepSeek gateway."],[["先确认请求地址","Check the destination","打开“更多 → 设置 → 模型”。选择 OpenAI Chat Completions 或 Anthropic Messages，核对最终请求路径。","Open 更多 → 设置 → 模型. Choose OpenAI Chat Completions or Anthropic Messages and verify the final URL."],["再验证工具调用","Test tools separately","点“测试连接”。保存模型会重载聊天，请先等当前回复结束。重新打开模型后点“测试工具调用”。","Run 测试连接. Wait for active replies before saving, which reloads chat. Reopen the model and run 测试工具调用."],["需要时设置备用","Optional fallback","备用模型也要获准处理这些资料。明确额度耗尽且尚未输出时才会换一次。限流和网络错误不会触发。","Authorize only a provider cleared for the same data. An explicit quota rejection before output can trigger one switch. Rate limits and network errors do not."]],["备用默认关闭。发图请求只发给当次确认的模型。","Fallback is off by default. Images only go to the provider you confirm."],[["select","更多菜单","More"],["fallback","模型与额度","Model settings"]]],
+ ["tasks",["批量委派","Delegate"],["导入工作清单　/　进度与导出","Import　/　Progress and exports"],["用一条主会话跟进 24 个缺陷","Track 24 issues in one chat"],["这只是一个批量示例。要把每行作为一项工作时，点“委派工作 → 导入清单”或粘贴。","This is an example of a batch. To make one task per row, use 委派工作 → 导入清单 or paste a list."],[["先核对条目","Check the list","打开 sample.xlsx 第一张表。25 行包含一行标题，应有 24 项。检查编号、标题、正文和优先级。","The first sample sheet has 25 rows including the heading. Verify 24 items, IDs, titles, details and priority."],["确认本次权限","Review authorization","先用“逐项整理证据和待补材料，暂不改项目”。要写文件或执行测试时，再逐项核对路径和测试预设。","Start with evidence and missing information only. Verify paths and named tests before granting write or execution access."],["交给主会话跟进","Follow up with the supervisor","查看进度提示。需要细节时点子会话查看回执。“带 #9 回主会话”只追加到原草稿。补充要求后再发送。","Check progress above the composer. Open a child for the record. 带 #9 回主会话 appends a reference to your draft. Add context before sending."]],["批内编号随选择和排序变化。授权前核对编号对应的标题。","Batch numbers depend on selection and order. Check the title next to each number."],[["import","核对委派","Preview"],["result","查看证据","Evidence"],["batch","带回草稿","Draft"]]],
+ ["room",["多席讨论","Discuss"],["多 AI 讨论　/　点名追问","Multi-model discussion　/　Follow-up"],["让不同角色复核同一处争议","Ask several roles to review one claim"],["在会话中选中文字，或直接从“更多”打开多 AI 讨论。","Select a passage in chat or open 多 AI 讨论 from 更多."],[["只交给模型必要的材料","Limit the material","核对选文和议题。例如“退款金额对不上，哪一笔可能重复？还缺什么证据？”","Review the excerpt and ask which refund could have been duplicated and what evidence is missing."],["选择发言方式","Pick a format","可用双人复核，或安排 2 到 6 席、1 到 3 轮。自由讨论能回应同轮发言。独立作答仅交换前一轮意见。","Use a two-person review or 2–6 seats over 1–3 rounds. Live discussion allows same-round responses. Independent answers use previous rounds."],["追问和导出","Follow up and export","可点名追问或问全体。打开“进度与导出”核对记录，再导出 Markdown 报告。","Ask one seat or the whole group a follow-up. Check 进度与导出 before exporting Markdown."]],["同一个模型扮演多个角色时，结论可能相似。","Multiple roles on the same model may reach similar conclusions."],[["discussion","安排角色","Roles"],["follow-up","追问全体","Follow-up"]]],
+ ["chat",["长会话与批注","Chat"],["普通会话　/　原版输入框","Chat　/　Original composer"],["保留草稿，随时切换会话","Keep your draft while switching chats"],["普通会话与 Super Agent 可以同时工作。","Continue a regular chat while delegated tasks run."],[["选文字加批注","Annotate a passage","选中回答中的文字，点“批注”，输入意见。先预览，再点“加入草稿”，检查后发送。","Select text in a reply. Choose 批注, write a note, preview it and choose 加入草稿. Review it before sending."],["按阅读位置加载","Read a long history","在“设置 → 会话与性能”中调整附近渲染和空闲收起。向上翻可以重新展开较早的消息。","Adjust rendering and idle history in 设置 → 会话与性能. Scroll up to reveal older messages again."],["让后台留有余量","Leave room for chat","默认同时处理两项。内存紧张时会放慢新的后台任务，已经在处理的请求继续运行。","Two tasks can start in parallel by default. Memory pressure slows new starts while active requests continue."]],["需要长期保存的委派，请点“存草稿”。","Use 存草稿 for a delegation you need to resume after restarting."],[["quote","划词、批注和讨论","Selection actions"]]],
+ ["desktop",["桌面助手","Desktop"],["桌面助手　/　Ctrl + Alt + J","Desktop assistant　/　Ctrl + Alt + J"],["叫出悬浮条，说一句就好","Call up the bar and ask"],["在其他应用里也能唤起。点击蓝点换位，拖动蓝点移动。","Use the shortcut from other apps. Click the orb to reposition the bar or drag it."],[["打字或按麦克风","Type or speak","输入后按回车。悬浮条开启时按 Ctrl + Alt + 空格说一句，本机识别。试试“帮我找第 9 项”，再说“改看第 5 项”。","Press Enter or use Ctrl + Alt + Space for local speech recognition. Try 帮我找第 9 项, then 改看第 5 项 in a parent with nine items."],["需要时只看一个窗口","Choose one window","例如“导出在哪”。选窗口，拖框缩小范围，核对地址，确认发图。只指示位置不会点击。也可在本机预览里点一个空白输入框。","Choose one window and crop the preview. Check the destination before sharing an image. Pointing never clicks. You can also select an empty field for local entry."],["改口或接管","Revise or take over","每次写入前核对红点和内容。改口会撤销旧确认。按 Ctrl + Alt + X 接管。已经发出的动作请在目标窗口核实。","Check the marker and text before allowing a step. Revising invalidates earlier approvals. Ctrl + Alt + X takes over. Verify actions already sent."]],["本地填写适用于部分标准 Win32 空框。Excel、浏览器等可能需要手动粘贴。","Local entry supports some standard Win32 fields. Excel and browsers may require manual paste."],[["dock","唤起","Bar"],["summary","定位","Find"],["confirm","确认填写","Confirm"]]],
+ ["health",["卡顿与日志","Diagnostics"],["更多　/　标记问题","More　/　Mark an issue"],["遇到问题先按 Ctrl + Shift + M","Press Ctrl + Shift + M when a problem occurs"],["标记发生时间，保留前后两分钟的上下文，稍后再导出。","Mark the incident and allow about two minutes to capture what follows."],[["找到这次标记","Find your marker","在“设置 → 数据与诊断 → 查看诊断”里选标记，点“只看附近”，再点“刷新”。","Open 设置 → 数据与诊断 → 查看诊断. Pick a marker, choose 只看附近 and refresh."],["看进程合计","Check process totals","对照两次完整采样。专用工作集反映当前驻留，私有提交量单独看，二者不要相加。","Compare complete process-tree samples. Check private working set and private commit separately."],["先预览再分享","Preview before sharing","查看完整预览，按需导出片段。随包的“诊断解读”可以离线读取 JSON。只分享公司允许的记录。","Preview and export only the needed excerpt. The bundled viewer reads JSON offline. Share only approved information."]],["程序不会自动上传诊断。请勿在公开问题中提交原始资料。","Diagnostics stay local. Keep raw data out of public issues."],[["diagnostics","核对附近记录","Nearby activity"]]],
+ ["upgrade",["数据与升级","Updates"],["本机存储　/　后续迭代","Local data　/　Maintenance"],["更新前先备份个人目录","Back up your profile before upgrading"],["程序、个人配置和项目文件分开保存。","Application files, your profile and projects are stored separately."],[["查看进度","Find progress","点“更多 → 个人数据”。每批都有自动刷新的进度.md。另存自己的笔记，报告保存在 exports。","Use 更多 → 个人数据. Each batch refreshes its own 进度.md. Save personal notes separately. Reports live in exports."],["更换程序","Update the program","彻底退出窗口和托盘，备份程序与 %LOCALAPPDATA%\\PersonalHarness，再覆盖程序文件。回退时恢复相配套的完整备份。","Exit the window and tray. Back up the program and %LOCALAPPDATA%\\PersonalHarness. Replace program files. For rollback restore the matching backup."],["准备跟随上游","Follow upstream changes","引擎接口由 adapters/deepseek 适配。访问信息、会话草稿、任务授权和悬浮条需要在新版本上重新验证。","The adapters/deepseek module connects the engine. Validate session access, drafts, task permissions and the bar when upgrading."]],["只把程序复制到其他电脑不会带走你的会话和密钥。","Copying the program alone leaves personal chats and keys behind."],[]]
+]
+const lang=new URLSearchParams(location.search).get('lang')==='en'?1:0
+const at=(cn,en)=>lang?en:cn
+const add=(parent,tag,cls,t)=>{
+ const el=document.createElement(tag)
+ if(cls)el.className=cls
+ if(t)el.textContent=t
+ parent.append(el)
+ return el
+}
+document.documentElement.lang=at('zh-CN','en')
+const change=qs('#language')
+change.textContent=at('English','简体中文')
+change.onclick=()=>{
+ const url=new URL(location.href)
+ url.searchParams.set('lang',at('en','zh'))
+ location.assign(url)
+}
+if(lang){
+ qs('nav').setAttribute('aria-label','Contents')
+ qs('#sheet').textContent='Workbook'
+ qs('#exercise').textContent='Examples (中文)'
+ qs('#logs').textContent='Log viewer (中文)'
+ qs('#full').textContent='Detailed guide'
+ qs('#full').href='USAGE.en.md'
+ qs('#zoom').setAttribute('aria-label','Screenshot')
+ qs('#zoom button').textContent='Close　Esc'
+}
+for(const [id,name,labelText,heading,lead,steps,note,images] of data){
+ const section=add(qs('main'),'article')
+ section.hidden=true
+ section.id=id
+ section.dataset.name=name[lang]
+ const story=add(section,'div','story')
+ const copy=add(story,'section','copy')
+ add(copy,'div','label',labelText[lang])
+ add(copy,'h1','',heading[lang])
+ add(copy,'p','lead',lead[lang])
+ const ol=add(copy,'ol')
+ for(const row of steps){
+  const li=add(ol,'li')
+  add(li,'h2','',row[lang])
+  add(li,'p','',row[lang+2])
+ }
+ add(copy,'p',id==='desktop'?'tip':'note',note[lang])
+ if(images.length){
+  const fig=add(story,'figure','visual')
+  const bar=images.length>1?add(fig,'div','switch'):null
+  images.forEach(([key,cn,en],i)=>{
+   const title=at(cn,en)
+   if(bar){
+    const b=add(bar,'button','',title)
+    b.dataset.show=key
+    b.setAttribute('aria-pressed',String(i===0))
+   }
+   const shot=add(fig,'button','shot')
+   shot.hidden=i>0
+   shot.dataset.key=key
+   shot.setAttribute('aria-label',at('放大','Enlarge ')+title)
+   const img=add(shot,'img')
+   img.alt=title
+   img.src='screens/'+key+'.png'
+  })
+  add(fig,'figcaption','',at('合成样例 · 点击查看大图','Synthetic data · Click to enlarge'))
+ }else{
+  const diagram=add(add(story,'aside','visual'),'div','arch')
+  const layers=add(diagram,'div','layers')
+  const layer=(c,title,caption)=>{
+   const el=add(layers,'div','layer '+c)
+   add(el,'b','',title)
+   el.append(caption)
+  }
+  layer('span',at('原版窗口','Original window'),'DeepSeek Harness')
+  layer('span bind',at('界面和引擎适配','UI and engine adapters'),'adapters/deepseek')
+  layer('ours','Super Agent',at('会话与调度','Sessions and tasks'))
+  layer('ours','MiniSkydive',at('按需启动','On demand'))
+  layer('span',at('本机数据','Local storage'),'SQLite · Markdown')
+ }
+}
 const pages=nodes('article'),nav=qs('nav'),modal=qs('#zoom')
 function label(a){return a.dataset.name}
 function link(p,c,t){
@@ -124,9 +139,9 @@ for(const [i,page] of pages.entries()){
  n.textContent=String(i+1).padStart(2,'0');a.prepend(n);nav.append(a)
  const bar=document.createElement('div');bar.className='next'
  const span=document.createElement('span')
- span.textContent=(i+1)+' / '+pages.length+'　'+(i===0?'练习材料均为模拟数据':'Super Agent 个人工作台')
+ span.textContent=(i+1)+' / '+pages.length+'　'+at('离线指南','Offline guide')
  const next=pages[(i+1)%pages.length]
- bar.append(span,link(next,'cta',i===pages.length-1?'回到开始':label(next)));page.append(bar)
+ bar.append(span,link(next,'cta',i===pages.length-1?at('回到开始','Start again'):label(next)));page.append(bar)
 }
 for(const b of nodes('.switch button'))b.onclick=()=>{
  const f=b.closest('figure')
@@ -145,7 +160,7 @@ function select(){
   if(a.hash==='#'+p.id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}
   else a.removeAttribute('aria-current')
  }
- document.title=label(p)+' · Super Agent 0.7.0'
+ document.title=label(p)+' · xSuperAgent 0.8.0'
  window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',select);select()

@@ -74,7 +74,7 @@ async function canReplace(d=UI.draft){
 }
 on.newDraft=async()=>{
  if(!await canReplace())return
- UI.draft=freshDraft({model:UI.draft.model});nav('home')
+ UI.draft=freshDraft({model:UI.draft.model,parentSid:UI.draft.parentSid,mode:UI.draft.mode});nav('home')
 }
 on.savePlan=async(_,button)=>{
  keepPreview()
@@ -83,10 +83,10 @@ on.savePlan=async(_,button)=>{
  if(!await confirmAction(d.planId?'更新本机草稿':'存为本机草稿','将当前材料、条目顺序、勾选和模型选择保存在本机任务库。不会保存原始文件、其他工作表、项目授权、自动汇总或独立复核设置。恢复后需重新确认范围。','保存并返回首页'))return
  busy(button,true)
  try{
-  const {planId,planStamp,requestId,goal,title,rows,model,reviewer,mode,rounds,room}=d
-  const card=await call('savePlan',{plan:{planId,planStamp,requestId,goal,title,rows,model,reviewer,mode,rounds,room}})
+  const {planId,planStamp,requestId,parentSid,goal,title,rows,model,reviewer,mode,rounds,room}=d
+  const card=await call('savePlan',{plan:{planId,planStamp,requestId,parentSid,goal,title,rows,model,reviewer,mode,rounds,room}})
   UI.boot.drafts=[card,...(UI.boot.drafts||[]).filter(t=>t.id!==card.id)]
-  if(UI.draft===d)UI.draft=freshDraft({model:d.model})
+  if(UI.draft===d)UI.draft=freshDraft({model:d.model,parentSid:d.parentSid,mode:d.mode})
   await refreshHome();toast('已保存，随时可从草稿箱继续。')
  }finally{busy(button,false)}
 }
@@ -107,6 +107,8 @@ on.draftList=async()=>{
  }
  if(!await canReplace())return
  const p=await call('openPlan',{id:item.id})
+ if(p.parentSid&&UI.draft?.parentSid&&p.parentSid!==UI.draft.parentSid){toast('这份草稿属于另一个主会话，请在原主会话中打开。',true);return}
+ if(!p.parentSid&&!p.requestId)p.parentSid=UI.draft?.parentSid
  const ids=models().map(x=>x[0]),missing=![p.model,...(p.mode==='discuss'?[p.reviewer,...(p.room?.seats||[]).map(s=>s.model)]:[])].every(id=>ids.includes(id))
  if(missing&&ids.length){
   p.model=ids[0]||'';p.reviewer=ids[1]||ids[0]||''

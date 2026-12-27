@@ -66,9 +66,8 @@ namespace PersonalHarness {
 
  internal partial class Window : Form {
   WebView2 original=new WebView2(),panel=new WebView2();
-  Panel header=new Panel(),work=new Panel(),main=new Panel(),side=new Panel(),divider=new Panel();
-  Label state=new Label(),headline=new Label(),wait=new Label();
-  Button toggle=new Button(),models=new Button(),folder=new Button();
+  Panel work=new Panel(),main=new Panel(),side=new Panel();
+  Label wait=new Label();
   NotifyIcon tray=new NotifyIcon();
   Process service;
   CoreWebView2Environment environment;
@@ -77,7 +76,7 @@ namespace PersonalHarness {
   readonly Stopwatch elapsed=Stopwatch.StartNew();
   bool panelReady=false,wantsSettings=false,chatReported=false;
   float scale=1f;
-  bool open=true,wide=false,quitting=false,testing=false,ready=false,failed=false;
+  bool open=false,wide=false,quitting=false,testing=false,ready=false,failed=false;
   bool Dark;Color bg,fg,muted,ruler;
   public Window(){
    AutoScaleMode=AutoScaleMode.None;
@@ -88,82 +87,58 @@ namespace PersonalHarness {
    muted=Dark?Color.FromArgb(180,189,209):Color.FromArgb(89,100,120);
    ruler=Dark?Color.FromArgb(57,61,75):Color.FromArgb(225,230,239);
    BackColor=bg;ForeColor=fg;Font=new Font("Microsoft YaHei UI",9.5f);
-   Text="Super Agent　·　DeepSeek Harness";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+   Text="xSuperAgent";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
    StartPosition=FormStartPosition.CenterScreen;
    MinimumSize=new Size(Px(640),Px(490));
    var area=Screen.PrimaryScreen.WorkingArea;
    Size=new Size(Math.Min(area.Width,Px(1560)),Math.Min(area.Height,Px(1000)));
    if(area.Width<Px(1520))WindowState=FormWindowState.Maximized;
-   open=area.Width>=Px(1140);
-   try{
-    string ui=Path.Combine(Desktop.Data,"panel-mode.txt");
-    if(File.Exists(ui))open=File.ReadAllText(ui).Trim()=="open";
-   }catch{}
    if(Desktop.QA){
     Opacity=0;ShowInTaskbar=false;StartPosition=FormStartPosition.Manual;Location=new Point(-2600,-2100);
     WindowState=FormWindowState.Normal;Size=new Size(Px(1450),Px(868));open=true;
    }
-   header.Height=Px(43);header.Dock=DockStyle.Top;header.BackColor=bg;
-   header.Paint+=delegate(object o,PaintEventArgs e){using(var pen=new Pen(ruler))e.Graphics.DrawLine(pen,0,header.Height-1,header.Width,header.Height-1);};
-   work.Dock=DockStyle.Fill;main.BackColor=side.BackColor=bg;divider.BackColor=ruler;
-   Controls.Add(work);Controls.Add(header);work.Controls.AddRange(new Control[]{main,divider,side});
-   headline.Text="个人工作台";headline.Font=new Font("Microsoft YaHei UI",10.2f,FontStyle.Bold);headline.AutoSize=false;headline.TextAlign=ContentAlignment.MiddleLeft;
-   state.AutoEllipsis=true;state.TextAlign=ContentAlignment.MiddleLeft;state.Font=new Font("Microsoft YaHei UI",9);state.ForeColor=muted;state.Text="正在启动…";
-   Design(models,"模型设置",false);Design(folder,"个人数据",false);Design(toggle,"Super Agent",true);
-   header.Controls.AddRange(new Control[]{headline,state,folder,models,toggle});SetupMonitoring();SetupDesk();
-   toggle.Click+=delegate{ShowPanel(!open||wide,false);};
-   folder.Click+=delegate{OpenFolder(Desktop.Data);};
-   models.Click+=delegate{ShowPanel(true,false);if(panelReady)Post("settings",null);else wantsSettings=true;};
+   work.Dock=DockStyle.Fill;main.BackColor=side.BackColor=bg;
+   Controls.Add(work);work.Controls.AddRange(new Control[]{main,side});
+   side.BringToFront();side.Padding=new Padding(1);side.BackColor=ruler;
+   SetupMonitoring();SetupDesk();
    wait.Text="正在启动 DeepSeek Harness…";wait.Font=new Font("Microsoft YaHei UI",11);wait.TextAlign=ContentAlignment.MiddleCenter;wait.Dock=DockStyle.Fill;wait.ForeColor=muted;
    main.Controls.Add(wait);main.Controls.Add(original);side.Controls.Add(panel);
    original.Dock=DockStyle.Fill;panel.Dock=DockStyle.Fill;original.DefaultBackgroundColor=panel.DefaultBackgroundColor=bg;
    original.Visible=false;
-   work.Resize+=delegate{Arrange();};header.Resize+=delegate{Arrange();};
+   work.Resize+=delegate{Arrange();};
    Shown+=async delegate{Arrange();await Launch();};
    FormClosing+=ClosingWindow;FormClosed+=delegate{EndDock();tray.Visible=false;tray.Dispose();};
    tray.BalloonTipClicked+=delegate{Restore();ShowPanel(true,false);};
    Resize+=delegate{if(Visible&&WindowState!=FormWindowState.Minimized)tray.Visible=false;};
    tray.Text="Super Agent · 双击返回工作台";tray.Icon=Icon;tray.DoubleClick+=delegate{Restore();};
-   var menu=new ContextMenuStrip();menu.Items.Add("打开工作台",null,delegate{Restore();});menu.Items.Add("桌面助手",null,delegate{OpenDesk();});menu.Items.Add("显示或关闭悬浮条",null,delegate{SendDesk("dock");});menu.Items.Add("我来接管",null,delegate{SendDesk("stop");});menu.Items.Add("标记问题",null,delegate{MarkNow();});menu.Items.Add("保存并退出",null,delegate{exitFromTray=true;Restore();Close();exitFromTray=false;});tray.ContextMenuStrip=menu;
+   var menu=new ContextMenuStrip();menu.Items.Add("打开工作台",null,delegate{Restore();});menu.Items.Add("桌面助手",null,delegate{OpenDesk();});menu.Items.Add("我来接管",null,delegate{SendDesk("stop");});menu.Items.Add("标记问题",null,delegate{MarkNow();});menu.Items.Add("保存并退出",null,delegate{exitFromTray=true;Restore();Close();exitFromTray=false;});tray.ContextMenuStrip=menu;
   }
   int Px(int v){return (int)Math.Round(scale*v);}
-  void Design(Button b,string text,bool primary){
-   b.Text=text;b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=0;b.Cursor=Cursors.Hand;b.UseVisualStyleBackColor=false;
-   b.BackColor=primary?Color.FromArgb(49,103,238):bg;b.ForeColor=primary?Color.White:muted;
-   b.Font=new Font(primary?"Segoe UI":"Microsoft YaHei UI",primary?9.6f:9.1f,primary?FontStyle.Bold:FontStyle.Regular);
-   b.FlatAppearance.MouseOverBackColor=primary?Color.FromArgb(41,87,203):ruler;
-  }
+  Rectangle seat=Rectangle.Empty;
+  string mounted="";
   void Arrange(){
    if(IsDisposed||work.Width<100||work.Height<60)return;
    int w=work.ClientSize.Width,h=work.ClientSize.Height;
-   headline.SetBounds(Px(16),0,Px(94),header.Height-1);
-   toggle.SetBounds(w-Px(149),Px(6),Px(136),Px(30));
-   models.SetBounds(w-Px(237),Px(6),Px(82),Px(30));
-   folder.SetBounds(w-Px(321),Px(6),Px(82),Px(30));
-   issue.SetBounds(w-Px(406),Px(6),Px(82),Px(30));
-   deskButton.SetBounds(w-Px(502),Px(6),Px(93),Px(30));deskButton.Visible=w>=Px(770);
-   headline.Visible=w>=Px(895);
-   int stateX=headline.Visible?Px(112):Px(12);
-   state.SetBounds(stateX,0,Math.Max(10,w-Px(deskButton.Visible?509:413)-stateX),header.Height-1);
-   int width=wide||w<Px(1060)?w:Math.Min(Px(590),Math.Max(Px(438),(int)(w*.35)));
-   int left=open?w-width:w;
-   work.SuspendLayout();
-   main.Visible=left>0;
-   main.SetBounds(0,0,Math.Max(1,left),h);side.Visible=open;
-   side.SetBounds(left+1,0,Math.Max(1,width-1),h);
-   divider.Visible=open&&left>0;divider.SetBounds(left,0,1,h);
-   work.ResumeLayout();
-   toggle.Text=(open?"收起":"打开")+"  Super Agent";
-   if(toast.Length>0)state.Text=toast;
-   else if(ready){state.Text=active+attention==0?"●  本机运行　 Ctrl + Shift + J":String.Format("原版 {0}    委派与排队 {1}    待处理 {2}",chat,Math.Max(0,active-chat),attention);}
+   main.Bounds=new Rectangle(0,0,w,h);
+   if(!open){side.Visible=false;return;}
+   Rectangle area=seat;
+   if(area.IsEmpty){
+    int sw=wide?w:Math.Min(Px(748),Math.Max(320,w-Px(62)));
+    int sh=wide?h:Math.Min(Px(826),Math.Max(355,h-Px(56)));
+    area=new Rectangle((w-sw)/2,(h-sh)/2,sw,sh);
+   }
+   area=Rectangle.Intersect(area,main.Bounds);
+   side.Bounds=area;side.Visible=area.Width>=80&&area.Height>=60;side.BringToFront();
   }
   void ShowPanel(bool value,bool full){
+   seat=Rectangle.Empty;mounted="";side.Padding=new Padding(1);
    open=value;wide=full;Arrange();Post("wide",wide);MemoryTargets();
-   try{if(!Desktop.QA)File.WriteAllText(Path.Combine(Desktop.Data,"panel-mode.txt"),open?"open":"closed",Encoding.UTF8);}catch{Desktop.WindowIssue("PANEL_STATE");}
+   TellChat(new{op="overlay",open=open});
+   if(!open)Post("unseat",null);
    if(open){panel.Focus();}else{original.Focus();}
   }
   protected override bool ProcessCmdKey(ref Message msg,Keys keyData){
-   if(deskLive&&keyData==Keys.Escape){SendDesk("stop");return true;}
+   if(!hotWake&&keyData==(Keys.Control|Keys.Alt|Keys.J)){OpenDesk();return true;}
    if(keyData==(Keys.Control|Keys.Shift|Keys.M)){MarkNow();return true;}
    if(keyData==(Keys.Control|Keys.Shift|Keys.J)){ShowPanel(!open,false);return true;}
    return base.ProcessCmdKey(ref msg,keyData);
@@ -198,7 +173,7 @@ namespace PersonalHarness {
     service.Exited+=delegate{Ui(()=>{if(!quitting&&!failed)Fail("工作台服务已停止，请重新打开程序。");});};
     if(!service.Start())throw new IOException("无法启动本机服务。");
     service.BeginOutputReadLine();service.BeginErrorReadLine();Meter("toolbar_ready");
-    environment=await web;
+    environment=await web;StartBar();
     await panel.EnsureCoreWebView2Async(environment);
     Configure(panel,true);Navigate(panel,panelUrl);
     await original.EnsureCoreWebView2Async(environment);
@@ -234,7 +209,7 @@ namespace PersonalHarness {
    c.PermissionRequested+=delegate(object o,CoreWebView2PermissionRequestedEventArgs e){
     if(e.PermissionKind!=CoreWebView2PermissionKind.ClipboardRead)e.State=CoreWebView2PermissionState.Deny;
    };
-   c.ProcessFailed+=delegate{state.Text="页面进程异常，请重启工作台";Meter("web_error");Desktop.WindowIssue("WEBVIEW_PROCESS");Desktop.Trace("web process failed");};
+   c.ProcessFailed+=delegate{Say("页面进程异常，请重启工作台");Meter("web_error");Desktop.WindowIssue("WEBVIEW_PROCESS");Desktop.Trace("web process failed");};
    if(isPanel)c.WebMessageReceived+=delegate(object o,CoreWebView2WebMessageReceivedEventArgs e){
     if(Trusted(e.Source,panelUrl)){
      if(e.WebMessageAsJson=="12383")MarkNow();else OnPanel(e.WebMessageAsJson);
@@ -242,12 +217,13 @@ namespace PersonalHarness {
    };
    if(!isPanel)c.WebMessageReceived+=delegate(object o,CoreWebView2WebMessageReceivedEventArgs e){
     if(!Trusted(e.Source,dshUrl))return;
+    if(e.WebMessageAsJson.StartsWith("{")){OnChat(e.WebMessageAsJson);return;}
     if(e.WebMessageAsJson=="12383")MarkNow();
     if(e.WebMessageAsJson=="12384")Meter("history_window");
     if(e.WebMessageAsJson=="12385"){Meter("history_trim");restingHistory=true;MemoryTargets();}
     if(e.WebMessageAsJson=="12388"){if(restingHistory)Meter("history_restore");restingHistory=false;MemoryTargets();}
     if(e.WebMessageAsJson=="12386")Meter("adapter_limited");
-    if(e.WebMessageAsJson=="12387"){restingHistory=false;Meter("adapter_loaded");SendPreferences();MemoryTargets();}
+    if(e.WebMessageAsJson=="12387"){restingHistory=false;Meter("adapter_loaded");SendPreferences();MemoryTargets();SendDeskKeys();Post("syncIndex",null);}
     if(e.WebMessageAsJson=="12381")ShowPanel(!open,false);
     if(e.WebMessageAsJson=="12382"&&!chatReported){chatReported=true;Meter("chat_ready");}
    };
@@ -265,6 +241,8 @@ namespace PersonalHarness {
     string op=Str(m,"event");MonitorEvent(op,m);
     if(op=="panel"){panelUrl=Str(m,"url");Navigate(panel,panelUrl);}
     if(op=="dsh"){
+     if(mounted!="")ShowPanel(false,false);
+     chatReported=false;
      dshUrl=Str(m,"url");Navigate(original,dshUrl);ready=true;Arrange();Desktop.Trace("native host ready");
     }
     if(op=="reminder"&&!quitting&&!Desktop.QA&&(WindowState==FormWindowState.Minimized||!Visible&&tray.Visible)){
@@ -274,10 +252,12 @@ namespace PersonalHarness {
      catch{Desktop.WindowIssue("NOTIFICATION");}
     }
     if(op=="counts"){if(active==0&&Convert.ToInt32(m["active"])>0)scheduledAt=elapsed.ElapsedMilliseconds+1000;active=Convert.ToInt32(m["active"]);chat=m.ContainsKey("chat")?Convert.ToInt32(m["chat"]):0;attention=Convert.ToInt32(m["attention"]);if(active>0)restingHistory=false;MemoryTargets();Arrange();}
+    if(op=="sky"){skyUrl=Str(m,"url");StartBar();}
+    if(op=="deskSpot")Spot(m);
     if(op=="desktop")DeskEvent(m);
     if(op=="deskPeek"&&dockWanted&&dock!=null)dock.Reveal(Str(m,"text"));
-    if(op=="openPanel"){ShowPanel(true,false);}
-    if(op=="engineError"){ready=false;original.Visible=false;wait.Visible=true;wait.Text=Str(m,"message");state.Text="引擎未连接";ShowPanel(true,false);Post("settings",null);Desktop.Trace("engine error");}
+    if(op=="openPanel"){Post("syncIndex",null);if(!chatReported)ShowPanel(true,false);}
+    if(op=="engineError"){ready=false;original.Visible=false;wait.Visible=true;wait.Text=Str(m,"message");ShowPanel(true,false);Post("settings",null);Desktop.Trace("engine error");}
     if(op=="fatal")Fail(Str(m,"message"));
    }catch(Exception ex){Desktop.Trace("host message error "+ex.GetType().Name);}
   }
@@ -286,11 +266,13 @@ namespace PersonalHarness {
    try{
     var m=Desktop.Json.Deserialize<Dictionary<string,object>>(json);
     var op=Str(m,"op");
-    if(op=="ready"){panelReady=true;MemoryTargets();SendDeskKeys();if(wantsDesk){wantsDesk=false;Post("desktop",null);}Meter("panel_ready");if(wantsSettings){wantsSettings=false;Post("settings",null);}}
+    if(op=="ready"){panelReady=true;if(theme!="")Post("theme",theme);MemoryTargets();SendDeskKeys();Post("syncIndex",null);Meter("panel_ready");if(wantsSettings){wantsSettings=false;Post("settings",null);}}
+    if(op=="integration"){OnSurface(m);return;}
+    if(op=="deskToggle"){if(dockWanted)SendDesk("dismiss");else OpenDesk();}
     if(op=="uiError")Meter("ui_failure");
     if(op=="handoff")DraftChat(Str(m,"text"));
-    if(op=="wide")ShowPanel(true,!wide);
-    if(op=="collapse")ShowPanel(false,false);
+    if(op=="wide"&&mounted=="")ShowPanel(true,!wide);
+    if(op=="collapse"){if(mounted!="")TellChat(new{op="dismissSettings"});ShowPanel(false,false);}
     if(op=="data")OpenFolder(Desktop.Data);
     if(op=="miniLicenses")OpenFolder(Path.Combine(Desktop.Home,"desktop-licenses"));
     if(op=="licenses")OpenFolder(Path.Combine(Desktop.Runtime,"licenses"));
@@ -329,8 +311,8 @@ namespace PersonalHarness {
     await Task.Delay(350);
     if(i%30==15)Desktop.Trace("UI "+ready+" "+original.Visible+" "+open+" "+panel.Visible+" "+work.Width);
     if(!ready||!original.Visible)continue;
-    var a=await panel.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('#goal') && document.body.innerText.includes('Super Agent'))");
-    var b=await original.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('[contenteditable=true],textarea')&&document.querySelector('[contenteditable=true],textarea').getBoundingClientRect().width>12&&(document.body.innerText.includes('新会话')||document.body.innerText.includes('默认工作区')||document.body.innerText.includes('工作区内修改')))");
+    var a=await panel.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('#goal') && typeof UI==='object'&&UI.unified)");
+    var b=await original.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('[data-xsa=create]')&&document.querySelector('[contenteditable=true],textarea')&&document.querySelector('[contenteditable=true],textarea').getBoundingClientRect().width>12&&(document.body.innerText.includes('新会话')||document.body.innerText.includes('默认工作区')||document.body.innerText.includes('工作区内修改')))");
     if(i%30==15){
      Desktop.Trace("DOM panel "+a+" main "+b);
      foreach(var surface in new[]{panel,original}){
@@ -371,7 +353,7 @@ namespace PersonalHarness {
     if(result==DialogResult.Cancel)return;
     if(result==DialogResult.Yes){tray.Visible=true;Hide();return;}
    }
-   Meter("window_shutdown");quitting=true;EndDock();Enabled=false;state.Text="正在保存进度…";tray.Visible=false;
+   Meter("window_shutdown");quitting=true;EndDock();Enabled=false;tray.Visible=false;
    try{
     if(service!=null&&!service.HasExited){
      service.StandardInput.WriteLine("quit");service.StandardInput.Flush();

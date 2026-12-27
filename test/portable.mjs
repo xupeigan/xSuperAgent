@@ -1,7 +1,7 @@
 import {fixture,labModels} from './gateway.mjs'
 import {Models} from '../core/models.mjs'
 import {DatabaseSync} from 'node:sqlite'
-import {readFileSync,writeFileSync,existsSync,mkdtempSync} from 'node:fs'
+import {readFileSync,writeFileSync,existsSync,mkdtempSync,mkdirSync,copyFileSync} from 'node:fs'
 import {resolve,join,dirname,basename} from 'node:path'
 import {spawn,execFile} from 'node:child_process'
 import {once} from 'node:events'
@@ -57,8 +57,17 @@ const f=await fixture(async(b,keys,anthropic,req)=>{
   return {text:JSON.stringify({decision:'accept',finding:'所附材料已核对。'})}
  }
  if(keys.includes('super_agent')&&input.includes('PACKED_ASSIGN')){
-  if(!b.messages.some(m=>m.role==='tool'))return {tool:'super_agent',args:{action:'preview',lines,goal:'逐项复核交付日是否明确，给出需要确认的问题。仅使用合成材料。'}}
-  return {text:'已生成委派预览，请在右边核对。'}
+  const steps=b.messages.filter(m=>m.role==='tool')
+  assert.ok(['glob','grep','read','read_document'].every(k=>keys.includes(k)))
+  assert.ok(['edit','write','apply_patch','pwsh','bash'].every(k=>!keys.includes(k)))
+  if(!steps.length)return {tool:'read',args:{file_path:'交付说明.md'}}
+  assert.match(input,/QA-DEADLINE-019/)
+  if(steps.length===1)return {tool:'read_document',args:{file_path:'参考.xlsx',page:2,start:2,lines:1}}
+  assert.match(input,/REQ-001/)
+  assert.doesNotMatch(input,/REQ-002|BUG-001/)
+  out.readEvidence=true
+  if(steps.length===2)return {tool:'super_agent',args:{action:'preview',lines,goal:'逐项复核交付日是否明确，给出需要确认的问题。仅使用合成材料。'}}
+  return {text:'已生成委派预览，请在主会话核对。'}
  }
  const chat=input.match(/PACKED_CHAT_(\d+)/)
  if(chat&&keys.includes('super_agent')){
@@ -80,6 +89,10 @@ try{
  writeFileSync(join(root,'test-flow.txt'),'synthetic loopback only')
  if(actual)writeFileSync(join(root,'test-desktop.txt'),'isolated practice only')
  const models=new Models(data)
+ const scope=join(data,'profile','Documents','deepseek-harness','default-workspace')
+ mkdirSync(scope,{recursive:true})
+ writeFileSync(join(scope,'交付说明.md'),'验收编号 QA-DEADLINE-019。对照第二张表第一项的付款约定。')
+ copyFileSync(new URL('../examples/sample.xlsx',import.meta.url),join(scope,'参考.xlsx'))
  for(const m of labModels(f.url))models.save(m)
  const env={...process.env,PH_VERIFY_ROOT:root}
  if(actual)for(const k of Object.keys(env))if(k.startsWith('WB_')||k==='DSH_PATH'||k==='PLAYWRIGHT_MJS')delete env[k]
@@ -92,13 +105,14 @@ try{
  console.log(code,trace.trim().split(/\r?\n/).slice(-13).join('\n'))
  assert.equal(code,0)
  assert.ok(trace.includes('NATIVE_HANDOFF_OK')&&trace.includes('NATIVE_FOREGROUND_3_BACKGROUND_24_OK')&&trace.includes('Service exited True'))
+ assert.equal(out.readEvidence,true)
  assert.deepEqual(out.overlap,{background:2,foreground:3})
  assert.equal(aborted,0)
  assert.equal(review,2);assert.equal(background,24);assert.equal(auto,1)
  const db=new DatabaseSync(join(data,'tasks.sqlite'),{readOnly:true})
  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok')
  const items=db.prepare('SELECT n,state,doc FROM tasks ORDER BY n').all()
- assert.ok(trace.includes('NATIVE_COUNTERS_OK'))
+ assert.ok(trace.includes('NATIVE_SUPERVISOR')&&trace.includes('NATIVE_COUNTERS_OK')&&trace.includes('NATIVE_SETTINGS_OK'))
  const records=db.prepare("SELECT kind,doc FROM health").all()
  assert.ok(records.some(x=>x.kind==='mark'&&JSON.parse(x.doc).code==='MANUAL'))
  const samples=records.filter(x=>x.kind==='memory').map(x=>JSON.parse(x.doc))
